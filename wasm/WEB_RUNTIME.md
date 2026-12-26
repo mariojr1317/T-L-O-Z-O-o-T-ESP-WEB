@@ -14,8 +14,17 @@ La escena es un banco de pruebas; todavía no usa mapas, modelos ni lógica orig
 - Reconocimiento de comandos de escena de zeldaret/oot.
 - Lectura de entradas del jugador, actores y habitaciones.
 - Identificación de referencias de spawn y colisión, y del tipo de forma de habitación.
-- Descompresión Yaz0/MIO0 con límites y comprobaciones de rango.
-- Pruebas de datos raw, Yaz0, MIO0 y punteros inválidos.
+- Descompresión Yaz0/MIO0 con límites de memoria y comprobaciones de rango.
+- Pruebas con segmentos raw, Yaz0, MIO0 y punteros inválidos.
+
+## Hito 3 — extractor de escenas y habitaciones desde ROM
+- Reconocimiento de cabecera OoT NTSC-U 1.1 (NZL-E, revisión 1).
+- Lectura de la tabla DMA en el offset 0x7430, fijado en la configuración pública de zeldaret/oot.
+- Lectura de rangos VROM y ROM, con comprobaciones de límites.
+- Descompresión de entradas DMA Yaz0/MIO0.
+- Búsqueda de segmentos que coinciden con la estructura de comandos de escena.
+- Resolución de las listas de habitaciones mediante sus rangos VROM y asociación con entradas DMA.
+- Descarga local de los segmentos de escena y las habitaciones.
 
 ## Límite
-El lector no extrae segmentos desde el archivo ROM, no decodifica display lists ni colisiones y no ejecuta código de juego. El porcentaje mostrado es una estimación del plan de port técnico, no del juego original completado.
+El extractor reconoce escenas por estructura; no reconstruye todavía toda la tabla de nombres de escenas ni interpreta geometría, texturas, display lists, colisiones o lógica jugable. La escena 3D visible continúa siendo temporal. El porcentaje mostrado es una estimación del plan técnico de port, no del juego original completado.

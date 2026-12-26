@@ -28,9 +28,11 @@ jobs:
         run: |
           test -s upstream/zeldaret-oot/include/scene.h
           test -s upstream/zeldaret-oot/include/room.h
+          test -s upstream/zeldaret-oot/baseroms/ntsc-1.1/config.yml
           test -s upstream/zeldaret-oot/tools/assets/extract/extase_oot64/scene_commands_resource.py
           grep -q 'typedef union SceneCmd' upstream/zeldaret-oot/include/scene.h
           grep -q 'SCENE_CMD_ID_END' upstream/zeldaret-oot/include/scene.h
+          grep -q 'dmadata_start: 0x7430' upstream/zeldaret-oot/baseroms/ntsc-1.1/config.yml
   test-and-build:
     name: Test JavaScript and build WebAssembly
     runs-on: ubuntu-latest
