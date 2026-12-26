@@ -1,5 +1,22 @@
+import { parseRoomDisplayLists } from "./room-mesh.js";
+
 const STEP = 1 / 60;
 const DEG = Math.PI / 180;
+const WORLD_SCALE = 0.02;
+let activeRuntime = null;
+let queuedRoomPreview = null;
+
+export function previewRoomInGame(roomBytes, metadata = {}) {
+  if (!(roomBytes instanceof Uint8Array)) {
+    throw new TypeError("La habitación debe ser un Uint8Array.");
+  }
+  const preview = { bytes: roomBytes.slice(), metadata: { ...metadata } };
+  if (activeRuntime) {
+    return activeRuntime.loadRoom(preview);
+  }
+  queuedRoomPreview = preview;
+  return true;
+}
 
 function multiply4(out, a, b) {
   for (let column = 0; column < 4; column++) {
@@ -135,16 +152,19 @@ function createProgram(gl) {
     "precision highp float;",
     "in vec3 aPosition;",
     "in vec3 aNormal;",
+    "in vec3 aColor;",
     "uniform mat4 uViewProjection;",
     "uniform mat4 uModel;",
     "out float vLight;",
     "out vec3 vWorldPosition;",
+    "out vec3 vColor;",
     "void main() {",
     "  vec4 world = uModel * vec4(aPosition, 1.0);",
     "  vec3 normal = normalize(mat3(uModel) * aNormal);",
     "  vec3 lightDirection = normalize(vec3(-0.35, 0.88, 0.28));",
     "  vLight = 0.52 + 0.48 * max(dot(normal, lightDirection), 0.0);",
     "  vWorldPosition = world.xyz;",
+    "  vColor = aColor;",
     "  gl_Position = uViewProjection * world;",
     "}"
   ].join("\n");
@@ -156,8 +176,9 @@ function createProgram(gl) {
     "out vec4 outColor;",
     "in float vLight;",
     "in vec3 vWorldPosition;",
+    "in vec3 vColor;",
     "void main() {",
-    "  vec3 lit = uColor * vLight;",
+    "  vec3 lit = uColor * vColor * vLight;",
     "  float fog = smoothstep(24.0, 48.0, distance(vWorldPosition, uCameraPosition));",
     "  vec3 fogColor = vec3(0.49, 0.68, 0.72);",
     "  outColor = vec4(mix(lit, fogColor, fog), 1.0);",
@@ -192,8 +213,28 @@ function createMesh(gl, program, geometry) {
   const normalLocation = gl.getAttribLocation(program, "aNormal");
   gl.enableVertexAttribArray(normalLocation);
   gl.vertexAttribPointer(normalLocation, 3, gl.FLOAT, false, 0, 0);
+
+  const colorBuffer = gl.createBuffer();
+  const vertexCount = geometry.positions.length / 3;
+  const colors = new Float32Array(vertexCount * 3);
+  if (geometry.colors && geometry.colors.length >= vertexCount * 3) {
+    const sourceStride = geometry.colors.length >= vertexCount * 4 ? 4 : 3;
+    for (let i = 0; i < vertexCount; i++) {
+      colors[i * 3] = geometry.colors[i * sourceStride];
+      colors[i * 3 + 1] = geometry.colors[i * sourceStride + 1];
+      colors[i * 3 + 2] = geometry.colors[i * sourceStride + 2];
+    }
+  } else {
+    colors.fill(1);
+  }
+  gl.bindBuffer(gl.ARRAY_BUFFER, colorBuffer);
+  gl.bufferData(gl.ARRAY_BUFFER, colors, gl.STATIC_DRAW);
+  const colorAttribute = gl.getAttribLocation(program, "aColor");
+  gl.enableVertexAttribArray(colorAttribute);
+  gl.vertexAttribPointer(colorAttribute, 3, gl.FLOAT, false, 0, 0);
+
   gl.bindVertexArray(null);
-  return { vao, positionBuffer, normalBuffer, count: geometry.positions.length / 3 };
+  return { vao, positionBuffer, normalBuffer, colorBuffer, count: vertexCount };
 }
 
 class WebRenderer {
@@ -212,6 +253,7 @@ class WebRenderer {
     this.cameraLocation = gl.getUniformLocation(this.program, "uCameraPosition");
     this.cube = createMesh(gl, this.program, cubeGeometry());
     this.sphere = createMesh(gl, this.program, sphereGeometry());
+    this.roomMesh = null;
     this.projection = new Float32Array(16);
     this.view = new Float32Array(16);
     this.viewProjection = new Float32Array(16);
@@ -240,6 +282,18 @@ class WebRenderer {
     gl.uniform3fv(this.colorLocation, color);
     gl.bindVertexArray(mesh.vao);
     gl.drawArrays(gl.TRIANGLES, 0, mesh.count);
+  }
+
+  setRoomMesh(geometry) {
+    const gl = this.gl;
+    if (this.roomMesh) {
+      gl.deleteVertexArray(this.roomMesh.vao);
+      gl.deleteBuffer(this.roomMesh.positionBuffer);
+      gl.deleteBuffer(this.roomMesh.normalBuffer);
+      gl.deleteBuffer(this.roomMesh.colorBuffer);
+    }
+    this.roomMesh = createMesh(gl, this.program, geometry);
+    gl.disable(gl.CULL_FACE);
   }
 
   drawWorld() {
@@ -284,16 +338,17 @@ class WebRenderer {
     const green = [0.22, 0.56, 0.27];
     const skin = [0.81, 0.61, 0.43];
     const brown = [0.29, 0.18, 0.11];
+    const scale = this.roomMesh ? 0.58 : 1;
 
-    this.draw(this.cube, x, y + 1.12, z, 0.62, 0.78, 0.36, green, yaw);
-    this.draw(this.cube, x, y + 0.7, z, 0.66, 0.12, 0.4, [0.37,0.24,0.12], yaw);
-    this.draw(this.sphere, x, y + 1.82, z, 0.48, 0.5, 0.44, skin);
-    this.draw(this.sphere, x, y + 2.02, z - 0.03, 0.49, 0.25, 0.46, [0.36,0.23,0.12]);
-    this.draw(this.cube, x - 0.39, y + 1.14, z, 0.2, 0.66, 0.23, green, yaw + swing);
-    this.draw(this.cube, x + 0.39, y + 1.14, z, 0.2, 0.66, 0.23, green, yaw - swing);
-    this.draw(this.cube, x - 0.18, y + 0.35, z + swing * 0.3, 0.23, 0.62, 0.26, brown, yaw + swing);
-    this.draw(this.cube, x + 0.18, y + 0.35, z - swing * 0.3, 0.23, 0.62, 0.26, brown, yaw - swing);
-    this.draw(this.cube, x, y + 2.08, z, 0.08, 0.08, 0.49, [0.37,0.23,0.12], yaw);
+    this.draw(this.cube, x, y + 1.12 * scale, z, 0.62 * scale, 0.78 * scale, 0.36 * scale, green, yaw);
+    this.draw(this.cube, x, y + 0.7 * scale, z, 0.66 * scale, 0.12 * scale, 0.4 * scale, [0.37,0.24,0.12], yaw);
+    this.draw(this.sphere, x, y + 1.82 * scale, z, 0.48 * scale, 0.5 * scale, 0.44 * scale, skin);
+    this.draw(this.sphere, x, y + 2.02 * scale, z - 0.03 * scale, 0.49 * scale, 0.25 * scale, 0.46 * scale, [0.36,0.23,0.12]);
+    this.draw(this.cube, x - 0.39 * scale, y + 1.14 * scale, z, 0.2 * scale, 0.66 * scale, 0.23 * scale, green, yaw + swing);
+    this.draw(this.cube, x + 0.39 * scale, y + 1.14 * scale, z, 0.2 * scale, 0.66 * scale, 0.23 * scale, green, yaw - swing);
+    this.draw(this.cube, x - 0.18 * scale, y + 0.35 * scale, z + swing * 0.3 * scale, 0.23 * scale, 0.62 * scale, 0.26 * scale, brown, yaw + swing);
+    this.draw(this.cube, x + 0.18 * scale, y + 0.35 * scale, z - swing * 0.3 * scale, 0.23 * scale, 0.62 * scale, 0.26 * scale, brown, yaw - swing);
+    this.draw(this.cube, x, y + 2.08 * scale, z, 0.08 * scale, 0.08 * scale, 0.49 * scale, [0.37,0.23,0.12], yaw);
   }
 
   render(state, cameraYaw, time, gemVisible) {
@@ -314,9 +369,13 @@ class WebRenderer {
     gl.useProgram(this.program);
     gl.uniformMatrix4fv(this.viewProjectionLocation, false, this.viewProjection);
     gl.uniform3fv(this.cameraLocation, eye);
-    this.drawWorld();
-    if (gemVisible) {
-      this.draw(this.sphere, 0, 0.72, -8, 0.42, 0.62, 0.42, [0.1, 0.78, 0.9]);
+    if (this.roomMesh) {
+      this.draw(this.roomMesh, 0, 0, 0, WORLD_SCALE, WORLD_SCALE, WORLD_SCALE, [1, 1, 1]);
+    } else {
+      this.drawWorld();
+      if (gemVisible) {
+        this.draw(this.sphere, 0, 0.72, -8, 0.42, 0.62, 0.42, [0.1, 0.78, 0.9]);
+      }
     }
     this.drawPlayer(state, time);
     gl.bindVertexArray(null);
@@ -355,6 +414,45 @@ export async function startWebGame() {
     let accumulator = 0;
     let collected = false;
     let elapsed = 0;
+    let roomLoaded = false;
+    let roomSpawn = { x: 0, y: 0, z: 0, yaw: 0 };
+    let roomLabel = "";
+
+    function loadRoomPreview(preview) {
+      try {
+        const geometry = parseRoomDisplayLists(preview.bytes);
+        renderer.setRoomMesh(geometry);
+        roomSpawn = preview.metadata.spawn && Number.isFinite(preview.metadata.spawn.x)
+          ? preview.metadata.spawn
+          : { x: 0, y: 0, z: 0, yaw: 0 };
+        roomLabel = String(preview.metadata.label || "Habitación extraída de la ROM");
+        core._oot_web_set_world_mode(1);
+        core._oot_web_set_position3(
+          roomSpawn.x * WORLD_SCALE,
+          roomSpawn.y * WORLD_SCALE,
+          roomSpawn.z * WORLD_SCALE,
+          (Number(roomSpawn.yaw) || 0) / 65536 * Math.PI * 2
+        );
+        cameraYaw = (Number(roomSpawn.yaw) || 0) / 65536 * Math.PI * 2;
+        roomLoaded = true;
+        collected = false;
+        gemsLabel.textContent = "Malla: " + geometry.triangleCount.toLocaleString("es") + " triángulos";
+        status.textContent = roomLabel + " · " + geometry.triangleCount + " triángulos WebGL2";
+        const warnings = [];
+        if (geometry.unsupportedSegments.length) {
+          warnings.push("Segmentos externos omitidos: " + geometry.unsupportedSegments.map(v => "0x" + v.toString(16)).join(", "));
+        }
+        if (geometry.hitLimit) warnings.push("Se alcanzó el límite de comandos/triángulos del prototipo.");
+        if (geometry.skippedTriangles) warnings.push(geometry.skippedTriangles + " triángulos omitidos por vértices no disponibles.");
+        message.textContent = "Geometría original cargada. WASD/flechas para moverte, Espacio para saltar y arrastra para girar. Colisiones aún no activas." +
+          (warnings.length ? " · " + warnings.join(" · ") : "");
+        return geometry;
+      } catch (error) {
+        status.textContent = "No se pudo cargar esa habitación en el renderizador.";
+        message.textContent = error instanceof Error ? error.message : String(error);
+        return null;
+      }
+    }
 
     try {
       const saved = JSON.parse(localStorage.getItem("oot-web-runtime-save") || "null");
@@ -372,13 +470,16 @@ export async function startWebGame() {
       pauseButton.textContent = paused ? "Continuar" : "Pausar";
       message.textContent = paused
         ? "Pausado. Pulsa Continuar o P para volver."
-        : "Explora el claro y recoge la esfera azul.";
+        : roomLoaded
+          ? "Explora la habitación cargada. Las colisiones aún no están implementadas."
+          : "Explora el claro y recoge la esfera azul.";
       accumulator = 0;
     }
 
     function saveGame() {
       const data = {
         x: core._oot_web_get_x(),
+        y: core._oot_web_get_y(),
         z: core._oot_web_get_z(),
         cameraYaw,
         collected
@@ -392,10 +493,22 @@ export async function startWebGame() {
     }
 
     function resetGame() {
-      core._oot_web_reset();
-      cameraYaw = 0;
+      if (roomLoaded) {
+        core._oot_web_set_world_mode(1);
+        core._oot_web_set_position3(
+          roomSpawn.x * WORLD_SCALE,
+          roomSpawn.y * WORLD_SCALE,
+          roomSpawn.z * WORLD_SCALE,
+          (Number(roomSpawn.yaw) || 0) / 65536 * Math.PI * 2
+        );
+        cameraYaw = (Number(roomSpawn.yaw) || 0) / 65536 * Math.PI * 2;
+      } else {
+        core._oot_web_set_world_mode(0);
+        core._oot_web_reset();
+        cameraYaw = 0;
+      }
       collected = false;
-      gemsLabel.textContent = "Objeto: 0/1";
+      gemsLabel.textContent = roomLoaded ? "Malla cargada" : "Objeto: 0/1";
       try { localStorage.removeItem("oot-web-runtime-save"); } catch {}
       message.textContent = "Inicio reiniciado.";
       setPaused(false);
@@ -488,18 +601,24 @@ export async function startWebGame() {
         vx: core._oot_web_get_vx(),
         vz: core._oot_web_get_vz()
       };
-      if (!collected && Math.hypot(state.x, state.z + 8) < 1.05) {
+      if (!roomLoaded && !collected && Math.hypot(state.x, state.z + 8) < 1.05) {
         collected = true;
         message.textContent = "¡Esfera azul recogida! Detección de objetos verificada.";
         gemsLabel.textContent = "Objeto: 1/1";
       }
-      renderer.render(state, cameraYaw, elapsed, !collected);
+      renderer.render(state, cameraYaw, elapsed, !roomLoaded && !collected);
       requestAnimationFrame(frame);
     }
 
     if (collected) gemsLabel.textContent = "Objeto: 1/1";
     status.textContent = "WASM activo · WebGL2 activo · simulación fija 60 Hz";
-    message.textContent = "WASD o flechas para moverte · Espacio para saltar · arrastra para girar la cámara.";
+    message.textContent = "WASD o flechas para moverte · Espacio para saltar · arrastra para girar la cámara. Selecciona una habitación en el inspector ROM para cargar geometría original.";
+    activeRuntime = { loadRoom: loadRoomPreview };
+    if (queuedRoomPreview) {
+      const pending = queuedRoomPreview;
+      queuedRoomPreview = null;
+      loadRoomPreview(pending);
+    }
     document.addEventListener("visibilitychange", () => { lastFrame = 0; accumulator = 0; });
     requestAnimationFrame(frame);
   } catch (error) {

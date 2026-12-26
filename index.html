@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101b19">
   <meta name="description" content="Port web experimental de Ocarina of Time con WebAssembly y JavaScript.">
-  <title>Ocarina Web · Runtime Web</title>
+  <title>Ocarina Web · Renderizador de habitaciones</title>
   <link rel="stylesheet" href="./styles.css">
   <link rel="stylesheet" href="./src/runtime/scene-inspector.css">
   <script type="module" src="./src/main.js"></script>
@@ -16,15 +16,15 @@
       <span class="brand-mark" aria-hidden="true">OW</span>
       <span>OCARINA <strong>WEB</strong></span>
     </a>
-    <span class="topbar-tag">PORT WEB NATIVO · HITO 3</span>
+    <span class="topbar-tag">PORT WEB NATIVO · HITO 4</span>
   </header>
 
   <main class="page-shell">
     <section class="intro">
       <p class="eyebrow">PROYECTO WEB · NINTENDO 64</p>
-      <h1>El runtime web ya <span>se puede probar.</span></h1>
-      <p class="intro-copy">Estamos construyendo una ejecución web nativa: simulación C++ en WebAssembly, renderizado WebGL2 y controles del navegador. Esta primera escena es un banco de pruebas, no el contenido original de Ocarina of Time.</p>
-      <div class="status-line"><span class="status-dot"></span> HITO TÉCNICO 3/6 <span class="status-divider">/</span> Escena temporal jugable</div>
+      <h1>El renderizador de habitaciones <span>ya tiene una primera versión.</span></h1>
+      <p class="intro-copy">Estamos conectando la ROM con el renderizador WebGL2. Ahora puedes intentar cargar una habitación original y recorrer su geometría básica con movimiento y cámara; todavía no es el juego completo.</p>
+      <div class="status-line"><span class="status-dot"></span> HITO TÉCNICO 4/6 <span class="status-divider">/</span> Primer visor jugable de habitaciones</div>
     </section>
 
     <section class="workspace" aria-labelledby="workspace-title">
@@ -63,7 +63,7 @@
       <div class="runtime-heading">
         <div>
           <p class="eyebrow">02 / EJECUCIÓN</p>
-          <h2 id="runtime-title">Prueba jugable del runtime</h2>
+          <h2 id="runtime-title">Explorar una habitación original</h2>
         </div>
         <span class="pending-tag">WASM + WEBGL2</span>
       </div>
@@ -77,12 +77,12 @@
             <button id="game-fullscreen" type="button">Pantalla completa</button>
           </div>
         </div>
-        <canvas id="game-canvas" aria-label="Escena de prueba 3D del runtime web"></canvas>
+        <canvas id="game-canvas" aria-label="Vista 3D de una habitación de Ocarina of Time o escena de prueba"></canvas>
         <div class="game-info">
           <span id="game-message" aria-live="polite">Cargando el runtime…</span>
           <strong id="game-gems">Objeto: 0/1</strong>
         </div>
-        <p class="prototype-note">Escena temporal creada para probar física, cámara y renderizado. No contiene todavía los mapas, modelos ni el código original de Ocarina of Time.</p>
+        <p class="prototype-note">El modo inicial sigue siendo una escena de prueba. Abre una ROM NTSC-U 1.1, busca una escena y pulsa «Probar en el juego» en una habitación compatible. Esta primera versión convierte una parte de las display lists F3DEX2 a triángulos WebGL2; aún faltan texturas, matrices, colisiones y la lógica original de Link.</p>
       </div>
 
       <div class="wasm-console">
@@ -105,15 +105,15 @@
       <p class="eyebrow">04 / DESARROLLO</p>
       <h2 id="roadmap-title">Plan de port</h2>
       <div class="progress-panel">
-        <div class="progress-label"><span>Hitos 1–3 · Runtime, lector y extractor DMA</span><strong>50%</strong></div>
-        <div class="progress-track"><span style="width:50%"></span></div>
-        <p>Estimación del plan técnico del port, no del juego terminado. Ya se pueden localizar y exportar escenas y habitaciones desde una ROM NTSC-U 1.1; aún faltan gráficos originales y lógica jugable.</p>
+        <div class="progress-label"><span>Hitos 1–4 · Runtime, lector, extractor y primer renderizador</span><strong>75%</strong></div>
+        <div class="progress-track"><span style="width:75%"></span></div>
+        <p>Estimación del plan técnico del port, no del porcentaje del juego completado. Ya se intenta convertir geometría original de habitaciones y recorrerla con el runtime; faltan texturas, colisiones, actores y lógica real de juego.</p>
       </div>
       <div class="roadmap-grid">
         <article class="roadmap-card"><span>01</span><h3>Runtime web</h3><p>Simulación WASM, bucle estable, WebGL2, controles y guardado.</p><small>PROTOTIPO LISTO</small></article>
         <article class="roadmap-card"><span>02</span><h3>Lector de escenas</h3><p>Comandos, actores, habitaciones y compresión Yaz0/MIO0.</p><small>LECTOR WASM LISTO</small></article>
         <article class="roadmap-card"><span>03</span><h3>Extractor DMA</h3><p>Localizar escenas y habitaciones en la ROM y exportarlas localmente.</p><small>EXTRACCIÓN LISTA</small></article>
-        <article class="roadmap-card"><span>04</span><h3>Renderizador de escenas</h3><p>Convertir display lists, texturas, luces y colisiones a WebGL2.</p><small>PRÓXIMA ETAPA</small></article>
+        <article class="roadmap-card"><span>04</span><h3>Renderizador de habitaciones</h3><p>Cabeceras de malla y parte de F3DEX2 convertidas a triángulos WebGL2.</p><small>PRIMER PROTOTIPO</small></article>
       </div>
     </section>
   </main>

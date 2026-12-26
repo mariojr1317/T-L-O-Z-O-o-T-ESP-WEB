@@ -10,9 +10,11 @@ struct ActorState {
     float vy = 0.0f;
     float vz = 0.0f;
     float yaw = 0.0f;
+    float floorY = 0.0f;
     int grounded = 1;
 };
 ActorState actor;
+bool roomWorldMode = false;
 
 float approach(float value, float target, float amount) {
     if (value < target) return std::min(value + amount, target);
@@ -28,12 +30,29 @@ float approach(float value, float target, float amount) {
 #endif
 
 extern "C" {
-OOT_WEB_EXPORT void oot_web_reset() { actor = ActorState{}; }
+OOT_WEB_EXPORT void oot_web_reset() { actor = ActorState{}; roomWorldMode = false; }
 
 OOT_WEB_EXPORT void oot_web_set_position(float x, float z) {
     actor.x = std::clamp(x, -18.0f, 18.0f);
     actor.z = std::clamp(z, -18.0f, 18.0f);
     actor.y = 0.0f;
+    actor.floorY = 0.0f;
+    actor.vx = actor.vy = actor.vz = 0.0f;
+    actor.grounded = 1;
+    roomWorldMode = false;
+}
+
+OOT_WEB_EXPORT void oot_web_set_world_mode(int enabled) {
+    roomWorldMode = enabled != 0;
+}
+
+OOT_WEB_EXPORT void oot_web_set_position3(float x, float y, float z, float yaw) {
+    constexpr float coordinateLimit = 10000.0f;
+    actor.x = std::clamp(x, -coordinateLimit, coordinateLimit);
+    actor.y = std::clamp(y, -coordinateLimit, coordinateLimit);
+    actor.z = std::clamp(z, -coordinateLimit, coordinateLimit);
+    actor.floorY = actor.y;
+    actor.yaw = yaw;
     actor.vx = actor.vy = actor.vz = 0.0f;
     actor.grounded = 1;
 }
@@ -75,13 +94,13 @@ OOT_WEB_EXPORT void oot_web_step(float moveX, float moveZ, float cameraYaw, int 
     actor.y += actor.vy * dt;
     actor.z += actor.vz * dt;
 
-    if (actor.y <= 0.0f) {
-        actor.y = 0.0f;
+    if (actor.y <= actor.floorY) {
+        actor.y = actor.floorY;
         actor.vy = 0.0f;
         actor.grounded = 1;
     }
 
-    constexpr float limit = 18.0f;
+    const float limit = roomWorldMode ? 10000.0f : 18.0f;
     if (actor.x < -limit) { actor.x = -limit; actor.vx = 0.0f; }
     if (actor.x >  limit) { actor.x =  limit; actor.vx = 0.0f; }
     if (actor.z < -limit) { actor.z = -limit; actor.vz = 0.0f; }

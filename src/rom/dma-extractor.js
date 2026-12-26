@@ -389,3 +389,35 @@ export function extractRoomFromScene(romBytes, room) {
   }
   return extracted.bytes.slice(start, start + length);
 }
+
+
+export function readScenePlayerEntry(sceneBytes) {
+  assertBytes(sceneBytes);
+  for (let commandOffset = 0;
+       commandOffset + 8 <= sceneBytes.length && commandOffset < 128 * 8;
+       commandOffset += 8) {
+    const id = sceneBytes[commandOffset];
+    const count = sceneBytes[commandOffset + 1];
+    const data = u32(sceneBytes, commandOffset + 4);
+    if (id === 0x14) return null;
+    if (id !== 0x00 || count === 0) continue;
+
+    if (data === 0) return null;
+    const segment = data >>> 24;
+    if (segment !== 0 && segment !== 2) return null;
+    const offset = segment === 0 ? data : data & 0x00FFFFFF;
+    const length = count * 16;
+    if (offset < 0 || offset > sceneBytes.length || length > sceneBytes.length - offset) {
+      return null;
+    }
+    return {
+      id: u16(sceneBytes, offset),
+      x: (u16(sceneBytes, offset + 2) << 16) >> 16,
+      y: (u16(sceneBytes, offset + 4) << 16) >> 16,
+      z: (u16(sceneBytes, offset + 6) << 16) >> 16,
+      yaw: (u16(sceneBytes, offset + 10) << 16) >> 16,
+      params: u16(sceneBytes, offset + 14)
+    };
+  }
+  return null;
+}

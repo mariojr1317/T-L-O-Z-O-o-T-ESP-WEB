@@ -33,4 +33,17 @@ assert.ok(core._oot_web_get_x() <= 18, "world bounds clamp movement");
 core._oot_web_step(0, -1, 0, 0, 0.5);
 assert.ok(core._oot_web_get_z() < 0, "large frame deltas are safely capped");
 
-console.log("Web runtime core: 5/5 groups passed.");
+core._oot_web_reset();
+core._oot_web_set_world_mode(1);
+core._oot_web_set_position3(72, 4.5, -91, 1.25);
+assert.equal(core._oot_web_get_x(), 72);
+assert.equal(core._oot_web_get_y(), 4.5);
+assert.equal(core._oot_web_get_z(), -91);
+assert.ok(Math.abs(core._oot_web_get_yaw() - 1.25) < 0.0001);
+for (let frame = 0; frame < 120; frame++) {
+  core._oot_web_step(0, 0, 1.25, 0, 1 / 60);
+}
+assert.equal(core._oot_web_get_y(), 4.5, "room spawn height is retained as the temporary floor");
+assert.equal(core._oot_web_get_x(), 72, "room mode supports coordinates beyond the demo bounds");
+
+console.log("Web runtime core: 6/6 groups passed.");

@@ -32,3 +32,7 @@
   .dma-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .dma-scenes { grid-template-columns: 1fr; }
 }
+
+.dma-preview-button { padding: 5px 8px; border: 1px solid #6b7650; border-radius: 7px; background: #34412b; color: #e8efcf; font: inherit; font-size: 9px; font-weight: 750; cursor: pointer; white-space: nowrap; }
+.dma-preview-button:hover { background: #465a36; }
+.dma-room-row { flex-wrap: wrap; }

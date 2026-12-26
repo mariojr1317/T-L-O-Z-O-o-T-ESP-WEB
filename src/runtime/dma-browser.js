@@ -3,8 +3,10 @@ import {
   parseDmaTable,
   scanDmaScenes,
   extractDmaEntry,
-  extractRoomFromScene
+  extractRoomFromScene,
+  readScenePlayerEntry
 } from "../rom/dma-extractor.js";
+import { previewRoomInGame } from "./web-game.js";
 
 function element(tag, className, value) {
   const node = document.createElement(tag);
@@ -130,6 +132,26 @@ export function startDmaExtractor() {
             }
           });
           row.append(button);
+          const previewButton = element("button", "dma-preview-button", "Probar en el juego");
+          previewButton.type = "button";
+          previewButton.addEventListener("click", () => {
+            try {
+              const sceneBytes = extractDmaEntry(currentRom.bytes, scene.entry).bytes;
+              const roomBytes = extractRoomFromScene(currentRom.bytes, room);
+              const spawn = readScenePlayerEntry(sceneBytes);
+              const geometry = previewRoomInGame(roomBytes, {
+                label: "Escena DMA #" + scene.entry.index + " · Habitación " + room.index,
+                spawn
+              });
+              document.querySelector("#runtime-title")?.scrollIntoView({ behavior: "smooth", block: "start" });
+              status.textContent = geometry
+                ? "Habitación enviada al renderizador WebGL2."
+                : "La habitación quedó en cola para el renderizador.";
+            } catch (error) {
+              status.textContent = error instanceof Error ? error.message : "No se pudo preparar la vista de esta habitación.";
+            }
+          });
+          row.append(previewButton);
         } else {
           row.append(element("span", "dma-unmatched", "Sin entrada DMA exacta"));
         }

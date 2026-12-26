@@ -26,5 +26,14 @@ La escena es un banco de pruebas; todavía no usa mapas, modelos ni lógica orig
 - Resolución de las listas de habitaciones mediante sus rangos VROM y asociación con entradas DMA.
 - Descarga local de los segmentos de escena y las habitaciones.
 
+## Hito 4 — primer renderizador de habitaciones
+- Lectura de cabeceras RoomShapeNormal, RoomShapeCullable y una variante de RoomShapeImage.
+- Recorrido acotado de display lists F3DEX2.
+- Conversión de G_VTX, G_TRI1, G_TRI2, llamadas G_DL y final de lista a triángulos WebGL2.
+- Lectura de la posición y rotación Y de la primera entrada de jugador de la escena.
+- Botón para cargar una habitación desde el extractor y usar la cámara/movimiento del runtime.
+
+Este hito es un prototipo parcial: los vértices y triángulos básicos se pueden convertir, pero aún no se interpretan de forma completa las matrices, texturas, materiales, luces originales, segmentos externos ni todos los comandos N64. El avatar continúa siendo una figura provisional y la altura inicial se usa como suelo temporal; las colisiones reales aún no participan en la física.
+
 ## Límite
-El extractor reconoce escenas por estructura; no reconstruye todavía toda la tabla de nombres de escenas ni interpreta geometría, texturas, display lists, colisiones o lógica jugable. La escena 3D visible continúa siendo temporal. El porcentaje mostrado es una estimación del plan técnico de port, no del juego original completado.
+El extractor reconoce escenas por estructura y aún puede omitir segmentos. El porcentaje mostrado es una estimación del plan técnico de port, no del juego original completado.

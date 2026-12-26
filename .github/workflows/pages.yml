@@ -80,7 +80,7 @@ jobs:
             -sMODULARIZE=1 \
             -sEXPORT_ES6=1 \
             -sENVIRONMENT=web,node \
-            -sEXPORTED_FUNCTIONS='["_oot_web_reset","_oot_web_set_position","_oot_web_step","_oot_web_get_x","_oot_web_get_y","_oot_web_get_z","_oot_web_get_yaw","_oot_web_get_vx","_oot_web_get_vz","_oot_web_is_grounded"]' \
+            -sEXPORTED_FUNCTIONS='["_oot_web_reset","_oot_web_set_position","_oot_web_set_position3","_oot_web_set_world_mode","_oot_web_step","_oot_web_get_x","_oot_web_get_y","_oot_web_get_z","_oot_web_get_yaw","_oot_web_get_vx","_oot_web_get_vz","_oot_web_is_grounded"]' \
             -o dist/wasm/oot-web-core.js
 
       - name: Test compiled WebAssembly modules
