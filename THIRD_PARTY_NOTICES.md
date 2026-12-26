@@ -1,30 +1,19 @@
 # Procedencia y licencias
 
-## OoT: Recompiled
+## zeldaret/oot — decompilación
+- Repositorio: https://github.com/zeldaret/oot
+- Revisión verificada: 9c488d1fc73b1706eeabaf6cda76798161ca1ede
+- Se consultan las definiciones públicas de SceneCmd, ActorEntry, Spawn, RoomList y los identificadores de comandos para implementar un lector binario independiente.
+- No se incorporan archivos de implementación del juego, ROMs ni recursos protegidos.
 
-- Repositorio original: https://github.com/JonB-Dev/oot-recompiled
-- Autor indicado por el upstream: Jonathan Barnes.
-- Licencia: GPL-3.0.
-- Revisión consultada para el plan de port: \`3c3b0bdcc410296aa9efef14c7a67f1eaac24655\`.
+El README de la decompilación indica que el proyecto no es por sí solo un port de PC y que los recursos necesarios se extraen de una copia del juego. El lector local de este repositorio es una implementación nueva y no contiene datos del juego.
 
-La arquitectura del upstream se usa como referencia para este port. En esta etapa no se ha copiado ningún archivo de implementación de ese repositorio; \`wasm/bridge.cpp\` y \`src/runtime/mips-reference.js\` son una prueba nueva y limitada.
+## Herramientas de referencia
+- N64Recomp: https://github.com/N64Recomp/N64Recomp (MIT, según su repositorio).
+- N64ModernRuntime: https://github.com/N64Recomp/N64ModernRuntime (MIT, según los créditos del upstream).
+- RT64: https://github.com/rt64/rt64 (MIT, según los créditos del upstream).
 
-El upstream indica que sus tablas de símbolos y direcciones se apoyan en el trabajo de zeldaret/oot, pero que no distribuye su árbol de implementación. No se importa el árbol de código fuente de zeldaret/oot a este repositorio.
+Estos proyectos son referencias técnicas opcionales, no la fuente del código de juego de este port.
 
-## N64Recomp
-
-- Repositorio: https://github.com/N64Recomp/N64Recomp
-- Licencia indicada por su proyecto: MIT.
-- Función: convierte instrucciones de programas N64 a funciones C usando metadatos de símbolos.
-
-## N64ModernRuntime
-
-- Repositorio: https://github.com/N64Recomp/N64ModernRuntime
-- Licencia indicada por el upstream OoT: Recompiled: MIT.
-- Función: implementa partes del entorno del sistema operativo de N64 usadas por el código recompilado.
-
-## RT64
-
-- Repositorio: https://github.com/rt64/rt64
-- Licencia indicada por el upstream OoT: Recompiled: MIT.
-- Función: renderizador N64 para ports nativos; requiere una adaptación o sustitución para WebGPU/WebGL.
+## Código nuevo
+wasm/web_core.cpp, wasm/scene_reader.cpp, src/runtime/web-game.js y src/runtime/scene-inspector.js son código desarrollado en este repositorio. El lector de escenas se basa en estructuras de formato documentadas públicamente; no contiene la implementación del juego.
