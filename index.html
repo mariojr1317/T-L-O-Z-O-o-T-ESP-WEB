@@ -7,6 +7,7 @@
   <meta name="description" content="Port web experimental de Ocarina of Time con WebAssembly y JavaScript.">
   <title>Ocarina Web · Runtime Web</title>
   <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./src/runtime/scene-inspector.css">
   <script type="module" src="./src/main.js"></script>
 </head>
 <body>
@@ -15,7 +16,7 @@
       <span class="brand-mark" aria-hidden="true">OW</span>
       <span>OCARINA <strong>WEB</strong></span>
     </a>
-    <span class="topbar-tag">PORT WEB NATIVO · HITO 1</span>
+    <span class="topbar-tag">PORT WEB NATIVO · HITO 2</span>
   </header>
 
   <main class="page-shell">
@@ -23,7 +24,7 @@
       <p class="eyebrow">PROYECTO WEB · NINTENDO 64</p>
       <h1>El runtime web ya <span>se puede probar.</span></h1>
       <p class="intro-copy">Estamos construyendo una ejecución web nativa: simulación C++ en WebAssembly, renderizado WebGL2 y controles del navegador. Esta primera escena es un banco de pruebas, no el contenido original de Ocarina of Time.</p>
-      <div class="status-line"><span class="status-dot"></span> HITO TÉCNICO 1/7 <span class="status-divider">/</span> Escena temporal jugable</div>
+      <div class="status-line"><span class="status-dot"></span> HITO TÉCNICO 2/7 <span class="status-divider">/</span> Escena temporal jugable</div>
     </section>
 
     <section class="workspace" aria-labelledby="workspace-title">
@@ -104,13 +105,13 @@
       <p class="eyebrow">04 / DESARROLLO</p>
       <h2 id="roadmap-title">Plan de port</h2>
       <div class="progress-panel">
-        <div class="progress-label"><span>Hito 1 · Infraestructura web</span><strong>15%</strong></div>
-        <div class="progress-track"><span style="width:15%"></span></div>
-        <p>Porcentaje estimado del plan técnico completo, no del contenido del juego. La lógica, escenas y recursos originales todavía no están integrados.</p>
+        <div class="progress-label"><span>Hitos 1–2 · Runtime y lector de escenas</span><strong>25%</strong></div>
+        <div class="progress-track"><span style="width:25%"></span></div>
+        <p>Estimación del plan técnico del port, no del juego terminado. Ya se leen metadatos de segmentos de escena; aún faltan extracción desde ROM, renderizado original y lógica jugable.</p>
       </div>
       <div class="roadmap-grid">
         <article class="roadmap-card"><span>01</span><h3>Runtime web</h3><p>Simulación WASM, bucle estable, WebGL2, controles y guardado.</p><small>PROTOTIPO LISTO</small></article>
-        <article class="roadmap-card"><span>02</span><h3>Lógica de la decompilación</h3><p>Portar módulos reales de juego y resolver sus dependencias N64.</p><small>PRÓXIMA ETAPA</small></article>
+        <article class="roadmap-card"><span>02</span><h3>Lector de escenas</h3><p>Comandos, actores, habitaciones y compresión Yaz0/MIO0.</p><small>LECTOR WASM LISTO</small></article>
         <article class="roadmap-card"><span>03</span><h3>Escenas y gráficos originales</h3><p>Conectar recursos locales, actores, colisiones, animaciones y audio.</p><small>PENDIENTE</small></article>
       </div>
     </section>
