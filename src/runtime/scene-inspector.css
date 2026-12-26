@@ -1,0 +1,20 @@
+#scene-inspector { margin-top: 18px; }
+#scene-file { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; clip-path: inset(50%); }
+.scene-summary { margin-top: 18px; }
+.scene-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 16px; }
+.scene-metric { min-width: 0; padding: 11px; border: 1px solid #2d4034; border-radius: 9px; background: #0e1913; }
+.scene-metric span { display: block; margin-bottom: 6px; color: #91a398; font-size: 9px; }
+.scene-metric strong { display: block; overflow-wrap: anywhere; color: #e0eadf; font-size: 11px; }
+.scene-data-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.scene-data-card { min-width: 0; padding: 14px; border: 1px solid #304338; border-radius: 11px; background: #0d1712; }
+.scene-data-card h3 { margin: 0 0 10px; font-size: 12px; }
+.scene-list { display: grid; gap: 7px; margin: 0; padding-left: 22px; }
+.scene-list-item { padding: 8px; border: 1px solid #26382d; border-radius: 7px; background: #111e16; }
+.scene-list-item strong, .scene-list-item span { display: block; overflow-wrap: anywhere; }
+.scene-list-item strong { color: #d9e8d4; font-size: 10px; }
+.scene-list-item span { margin-top: 4px; color: #98a99d; font-size: 9px; line-height: 1.5; }
+.scene-hint { color: #91a398; font-size: 10px; line-height: 1.5; }
+@media (max-width: 760px) {
+  .scene-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .scene-data-grid { grid-template-columns: 1fr; }
+}
