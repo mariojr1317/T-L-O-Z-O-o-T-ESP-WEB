@@ -50,11 +50,8 @@ export function normalizeRomBytes(input) {
   return { bytes, byteOrder };
 }
 
-export function inspectRom(input) {
-  const normalized = normalizeRomBytes(input);
-  const bytes = normalized.bytes;
-
-  if (bytes.byteLength < 0x40) {
+export function inspectNormalizedRom(bytes, byteOrder = "z64 (big-endian)") {
+  if (!(bytes instanceof Uint8Array) || bytes.byteLength < 0x40) {
     throw new Error("La ROM no contiene una cabecera completa de 64 bytes.");
   }
 
@@ -71,15 +68,20 @@ export function inspectRom(input) {
 
   return {
     title: decodeText(bytes.subarray(0x20, 0x34)) || "Sin título",
-    gameCode: decodeText(bytes.subarray(0x3c, 0x3e)) || "No disponible",
+    gameCode: decodeText(bytes.subarray(0x3b, 0x3e)) || "No disponible",
     countryCode: country,
     region: regions[bytes[0x3e]] || "Desconocida",
     revision: bytes[0x3f],
     crc1: readHex32(bytes, 0x10),
     crc2: readHex32(bytes, 0x14),
     size: bytes.byteLength,
-    byteOrder: normalized.byteOrder
+    byteOrder
   };
+}
+
+export function inspectRom(input) {
+  const normalized = normalizeRomBytes(input);
+  return inspectNormalizedRom(normalized.bytes, normalized.byteOrder);
 }
 
 export function formatBytes(size) {
