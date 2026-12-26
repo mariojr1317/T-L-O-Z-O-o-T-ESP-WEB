@@ -1,4 +1,4 @@
-name: Test, build WebAssembly and deploy
+name: Test, build recompiler, WebAssembly and deploy
 
 on:
   push:
@@ -10,7 +10,55 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  build-recompiler:
+    name: Build original N64Recomp tool
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout this project
+        uses: actions/checkout@v4
+
+      - name: Checkout original OoT Recompiled reference
+        uses: actions/checkout@v4
+        with:
+          repository: JonB-Dev/oot-recompiled
+          ref: 3c3b0bdcc410296aa9efef14c7a67f1eaac24655
+          path: upstream/oot-recompiled
+
+      - name: Checkout original N64Recomp tool
+        uses: actions/checkout@v4
+        with:
+          repository: N64Recomp/N64Recomp
+          ref: 598ce2080004a5672d604dceadbda436045307b7
+          submodules: recursive
+          path: upstream/N64Recomp
+
+      - name: Install Ninja
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build
+
+      - name: Verify upstream OoT profile is present
+        run: |
+          test -s upstream/oot-recompiled/config/ntsc-1.0.toml
+          test -s upstream/oot-recompiled/OoTRecompSyms/oot.ntsc-1.0.syms.toml
+
+      - name: Configure N64Recomp host tool
+        run: |
+          cmake -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -S upstream/N64Recomp \
+            -B build/n64recomp
+
+      - name: Build N64Recomp CLI
+        run: cmake --build build/n64recomp --target N64RecompCLI --parallel 2
+
+      - name: Verify N64Recomp executable
+        run: test -x build/n64recomp/N64Recomp
+
   test-and-build:
+    name: Test JavaScript and build WebAssembly
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -56,7 +104,7 @@ jobs:
           path: dist
 
   deploy:
-    needs: test-and-build
+    needs: [build-recompiler, test-and-build]
     runs-on: ubuntu-latest
     permissions:
       pages: write
