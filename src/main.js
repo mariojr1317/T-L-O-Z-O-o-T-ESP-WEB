@@ -1,8 +1,9 @@
-import { inspectRom, formatBytes } from "./rom/rom-loader.js";
+import { normalizeRomBytes, inspectNormalizedRom, formatBytes } from "./rom/rom-loader.js";
 import { loadOotWasmBridge } from "./runtime/wasm-bridge.js";
 import * as MipsReference from "./runtime/mips-reference.js";
 import { startWebGame } from "./runtime/web-game.js";
 import { startSceneInspector } from "./runtime/scene-inspector.js";
+import { startDmaExtractor } from "./runtime/dma-browser.js";
 
 const fileInput = document.querySelector("#rom-file");
 const dropzone = document.querySelector("#dropzone");
@@ -13,6 +14,7 @@ const formatTag = document.querySelector("#rom-format");
 const wasmStatus = document.querySelector("#wasm-status");
 const wasmTestButton = document.querySelector("#wasm-test");
 const wasmResult = document.querySelector("#wasm-result");
+const dmaExtractor = startDmaExtractor();
 
 function setStatus(message, isError = false) {
   status.textContent = message;
@@ -41,7 +43,8 @@ async function inspectFile(file) {
 
   try {
     const buffer = await file.arrayBuffer();
-    const rom = inspectRom(buffer);
+    const normalized = normalizeRomBytes(buffer);
+    const rom = inspectNormalizedRom(normalized.bytes, normalized.byteOrder);
 
     details.replaceChildren();
     addDetail("Nombre del archivo", file.name);
@@ -57,6 +60,9 @@ async function inspectFile(file) {
     formatTag.textContent = file.name.split(".").pop().toUpperCase();
     panel.hidden = false;
     setStatus("Cabecera leída correctamente. El archivo no salió de tu dispositivo.");
+    if (dmaExtractor) {
+      await dmaExtractor.inspect(normalized.bytes, rom, file.name);
+    }
   } catch (error) {
     setStatus(error instanceof Error ? error.message : "No se pudo leer el archivo.", true);
   }
