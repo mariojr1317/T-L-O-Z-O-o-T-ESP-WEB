@@ -1,0 +1,7 @@
+node_modules/
+dist/
+roms/
+*.z64
+*.v64
+*.n64
+.DS_Store

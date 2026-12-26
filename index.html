@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101b19">
+  <meta name="description" content="Base web independiente y editable desde GitHub para experimentar con compatibilidad Nintendo 64.">
+  <title>Ocarina Web · Laboratorio N64</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./src/main.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="Ocarina Web, inicio">
+      <span class="brand-mark" aria-hidden="true">OW</span>
+      <span>OCARINA <strong>WEB</strong></span>
+    </a>
+    <span class="topbar-tag">LABORATORIO INDEPENDIENTE</span>
+  </header>
+
+  <main class="page-shell">
+    <section class="intro">
+      <p class="eyebrow">PROYECTO WEB · NINTENDO 64</p>
+      <h1>Una nueva base para <span>Hyrule.</span></h1>
+      <p class="intro-copy">Código organizado para trabajar desde GitHub y probar componentes directamente en el navegador. Esta versión inicial inspecciona archivos ROM localmente; el núcleo de emulación todavía está por desarrollar.</p>
+      <div class="status-line"><span class="status-dot"></span> Base de desarrollo activa <span class="status-divider">/</span> Emulación pendiente</div>
+    </section>
+
+    <section class="workspace" aria-labelledby="workspace-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">01 / HERRAMIENTAS</p>
+          <h2 id="workspace-title">Inspeccionar una ROM</h2>
+        </div>
+        <span class="local-pill">LOCAL · SIN SUBIDAS</span>
+      </div>
+
+      <div class="dropzone" id="dropzone">
+        <div class="upload-icon" aria-hidden="true">↑</div>
+        <h3>Abre un archivo de Nintendo 64</h3>
+        <p>Selecciona un archivo .z64, .v64 o .n64 desde tu dispositivo.</p>
+        <label class="file-button" for="rom-file">Seleccionar ROM</label>
+        <input id="rom-file" type="file" accept=".z64,.v64,.n64,application/octet-stream">
+        <p class="privacy-note">El archivo se procesa en este navegador. No se envía ni se guarda en el repositorio.</p>
+      </div>
+
+      <p id="status" class="status-message" role="status" aria-live="polite">Todavía no has seleccionado ningún archivo.</p>
+
+      <section id="rom-panel" class="rom-panel" hidden aria-labelledby="rom-title">
+        <div class="rom-panel-head">
+          <div>
+            <p class="eyebrow">CABECERA DETECTADA</p>
+            <h3 id="rom-title">Información de la ROM</h3>
+          </div>
+          <span id="rom-format" class="format-tag">N64</span>
+        </div>
+        <dl id="rom-details" class="details-grid"></dl>
+      </section>
+    </section>
+
+    <section class="runtime" aria-labelledby="runtime-title">
+      <div class="runtime-heading">
+        <div>
+          <p class="eyebrow">02 / EJECUCIÓN</p>
+          <h2 id="runtime-title">Área del emulador</h2>
+        </div>
+        <span class="pending-tag">NÚCLEO PENDIENTE</span>
+      </div>
+      <div class="screen">
+        <div class="screen-content">
+          <div class="screen-symbol" aria-hidden="true">◇</div>
+          <h3>El renderizador todavía no está conectado</h3>
+          <p>Este espacio recibirá la salida gráfica del núcleo N64 cuando CPU, RSP y RDP estén implementados.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="roadmap" aria-labelledby="roadmap-title">
+      <p class="eyebrow">03 / DESARROLLO</p>
+      <h2 id="roadmap-title">Componentes por construir</h2>
+      <div class="roadmap-grid">
+        <article class="roadmap-card"><span>01</span><h3>CPU R4300i</h3><p>Intérprete MIPS, registros, excepciones y memoria.</p><small>POR HACER</small></article>
+        <article class="roadmap-card"><span>02</span><h3>RSP / RDP</h3><p>Procesamiento de señales y renderizado gráfico.</p><small>POR HACER</small></article>
+        <article class="roadmap-card"><span>03</span><h3>Audio y mandos</h3><p>Audio del sistema, teclado y Gamepad API.</p><small>POR HACER</small></article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>OCARINA WEB · PROYECTO EXPERIMENTAL</span>
+    <span>Hecho para desarrollarse archivo por archivo en GitHub.</span>
+  </footer>
+</body>
+</html>
