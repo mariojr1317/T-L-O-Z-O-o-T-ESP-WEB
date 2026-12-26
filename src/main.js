@@ -1,4 +1,6 @@
 import { inspectRom, formatBytes } from "./rom/rom-loader.js";
+import { loadOotWasmBridge } from "./runtime/wasm-bridge.js";
+import * as MipsReference from "./runtime/mips-reference.js";
 
 const fileInput = document.querySelector("#rom-file");
 const dropzone = document.querySelector("#dropzone");
@@ -6,6 +8,9 @@ const status = document.querySelector("#status");
 const panel = document.querySelector("#rom-panel");
 const details = document.querySelector("#rom-details");
 const formatTag = document.querySelector("#rom-format");
+const wasmStatus = document.querySelector("#wasm-status");
+const wasmTestButton = document.querySelector("#wasm-test");
+const wasmResult = document.querySelector("#wasm-result");
 
 function setStatus(message, isError = false) {
   status.textContent = message;
@@ -74,3 +79,61 @@ dropzone.addEventListener("drop", (event) => {
   const file = event.dataTransfer && event.dataTransfer.files[0];
   if (file) inspectFile(file);
 });
+
+let wasmBridge = null;
+
+async function initializeWasmBridge() {
+  try {
+    wasmBridge = await loadOotWasmBridge();
+    wasmStatus.textContent = "WebAssembly listo";
+    wasmStatus.classList.add("ready");
+    wasmTestButton.disabled = false;
+    wasmResult.textContent = "Módulo C++ cargado. Ejecuta la prueba para comparar resultados.";
+  } catch (error) {
+    wasmStatus.textContent = "Módulo no disponible";
+    wasmStatus.classList.add("error");
+    wasmResult.textContent = "La página necesita la compilación WASM de GitHub Actions. " +
+      (error instanceof Error ? error.message : "");
+  }
+}
+
+function runWasmChecks() {
+  if (!wasmBridge) return;
+
+  const checks = [
+    {
+      name: "ADDIU con inmediato -4",
+      wasm: wasmBridge.addiu(0x100, 0xfffc),
+      js: MipsReference.addiu32(0x100, 0xfffc)
+    },
+    {
+      name: "ORI con inmediato 0x34AB",
+      wasm: wasmBridge.ori(0x12000000, 0x34ab),
+      js: MipsReference.ori32(0x12000000, 0x34ab)
+    },
+    {
+      name: "LUI con inmediato 0x1234",
+      wasm: wasmBridge.lui(0x1234),
+      js: MipsReference.lui32(0x1234)
+    },
+    {
+      name: "Extensión de signo 0x8001",
+      wasm: wasmBridge.signExtend16(0x8001),
+      js: MipsReference.signExtend16(0x8001)
+    }
+  ];
+
+  const failed = checks.filter((check) => check.wasm !== check.js);
+  if (failed.length === 0) {
+    wasmResult.textContent = "4/4 correctas: C++/WASM coincide con JavaScript.";
+    wasmResult.classList.add("success");
+    wasmResult.classList.remove("error");
+  } else {
+    wasmResult.textContent = "Falló: " + failed.map((check) => check.name).join(", ");
+    wasmResult.classList.add("error");
+    wasmResult.classList.remove("success");
+  }
+}
+
+wasmTestButton.addEventListener("click", runWasmChecks);
+initializeWasmBridge();

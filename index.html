@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101b19">
-  <meta name="description" content="Base web independiente y editable desde GitHub para experimentar con compatibilidad Nintendo 64.">
+  <meta name="description" content="Port web experimental de Ocarina of Time con WebAssembly y JavaScript.">
   <title>Ocarina Web · Laboratorio N64</title>
   <link rel="stylesheet" href="./styles.css">
   <script type="module" src="./src/main.js"></script>
@@ -22,8 +22,8 @@
     <section class="intro">
       <p class="eyebrow">PROYECTO WEB · NINTENDO 64</p>
       <h1>Una nueva base para <span>Hyrule.</span></h1>
-      <p class="intro-copy">Código organizado para trabajar desde GitHub y probar componentes directamente en el navegador. Esta versión inicial inspecciona archivos ROM localmente; el núcleo de emulación todavía está por desarrollar.</p>
-      <div class="status-line"><span class="status-dot"></span> Base de desarrollo activa <span class="status-divider">/</span> Emulación pendiente</div>
+      <p class="intro-copy">Usamos recompilación estática para llevar el código del juego a una plataforma compatible con navegador. C++ y C se compilan a WebAssembly; JavaScript conecta el motor con Chrome.</p>
+      <div class="status-line"><span class="status-dot"></span> Puente WebAssembly en desarrollo <span class="status-divider">/</span> Juego pendiente</div>
     </section>
 
     <section class="workspace" aria-labelledby="workspace-title">
@@ -62,33 +62,48 @@
       <div class="runtime-heading">
         <div>
           <p class="eyebrow">02 / EJECUCIÓN</p>
-          <h2 id="runtime-title">Área del emulador</h2>
+          <h2 id="runtime-title">Área del juego</h2>
         </div>
         <span class="pending-tag">NÚCLEO PENDIENTE</span>
       </div>
       <div class="screen">
         <div class="screen-content">
           <div class="screen-symbol" aria-hidden="true">◇</div>
-          <h3>El renderizador todavía no está conectado</h3>
-          <p>Este espacio recibirá la salida gráfica del núcleo N64 cuando CPU, RSP y RDP estén implementados.</p>
+          <h3>El renderizador del juego todavía no está conectado</h3>
+          <p>Este espacio recibirá la imagen del juego cuando el runtime N64 y un backend WebGPU/WebGL estén portados al navegador.</p>
+        </div>
+      </div>
+
+      <div class="wasm-console">
+        <div class="wasm-heading">
+          <div>
+            <p class="eyebrow">03 / PRUEBA TÉCNICA</p>
+            <h3>C++ → WebAssembly → JavaScript</h3>
+          </div>
+          <span id="wasm-status" class="wasm-tag">Cargando módulo…</span>
+        </div>
+        <p class="wasm-copy">Esta prueba ejecuta operaciones enteras de 32 bits compiladas desde C++ a WASM y compara el resultado con su equivalente JavaScript.</p>
+        <div class="wasm-actions">
+          <button id="wasm-test" class="test-button" type="button" disabled>Ejecutar prueba MIPS</button>
+          <output id="wasm-result" class="wasm-result" aria-live="polite">Esperando WebAssembly…</output>
         </div>
       </div>
     </section>
 
     <section class="roadmap" aria-labelledby="roadmap-title">
-      <p class="eyebrow">03 / DESARROLLO</p>
-      <h2 id="roadmap-title">Componentes por construir</h2>
+      <p class="eyebrow">04 / DESARROLLO</p>
+      <h2 id="roadmap-title">Siguientes componentes</h2>
       <div class="roadmap-grid">
-        <article class="roadmap-card"><span>01</span><h3>CPU R4300i</h3><p>Intérprete MIPS, registros, excepciones y memoria.</p><small>POR HACER</small></article>
-        <article class="roadmap-card"><span>02</span><h3>RSP / RDP</h3><p>Procesamiento de señales y renderizado gráfico.</p><small>POR HACER</small></article>
-        <article class="roadmap-card"><span>03</span><h3>Audio y mandos</h3><p>Audio del sistema, teclado y Gamepad API.</p><small>POR HACER</small></article>
+        <article class="roadmap-card"><span>01</span><h3>Funciones recompiladas</h3><p>Generar C a partir del programa MIPS y compilarlo a WebAssembly.</p><small>EN PREPARACIÓN</small></article>
+        <article class="roadmap-card"><span>02</span><h3>Runtime N64</h3><p>Adaptar memoria, hilos, temporización, RSP, audio y DMA.</p><small>POR HACER</small></article>
+        <article class="roadmap-card"><span>03</span><h3>Renderizador web</h3><p>Reemplazar la ventana y el backend nativo por WebGPU/WebGL.</p><small>POR HACER</small></article>
       </div>
     </section>
   </main>
 
   <footer class="footer">
     <span>OCARINA WEB · PROYECTO EXPERIMENTAL</span>
-    <span>Hecho para desarrollarse archivo por archivo en GitHub.</span>
+    <span>Desarrollo desde GitHub · Construcción con Actions.</span>
   </footer>
 </body>
 </html>

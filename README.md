@@ -1,55 +1,65 @@
-# Ocarina Web — base independiente
+# Ocarina Web — port web basado en recompilación estática
 
-Proyecto para construir una versión web de una implementación independiente de Nintendo 64, editable directamente desde GitHub.
+Proyecto experimental para llevar Ocarina of Time al navegador, desarrollando desde GitHub y usando GitHub Actions para compilar WebAssembly.
 
-> **Estado actual:** esta primera base permite cargar una ROM desde el dispositivo del usuario, normalizar sus tres órdenes de bytes habituales e inspeccionar su cabecera. Todavía **no emula ni ejecuta el juego**.
+## Enfoque técnico
 
-## Principios del proyecto
+Tomamos como referencia el proyecto público original **[OoT: Recompiled](https://github.com/JonB-Dev/oot-recompiled)**, no una copia anterior creada para este repositorio.
 
-- No utiliza OoT Decompiled, Ship of Harkinian ni código de esos proyectos.
-- No incluye una ROM dentro del sitio web ni la sube a ningún servidor.
-- El usuario selecciona su propio archivo localmente en el navegador.
-- El código, los recursos originales y las pruebas se pueden editar desde la interfaz web de GitHub.
-- Cada cambio enviado a \`main\` ejecuta pruebas y prepara la página para GitHub Pages.
+La ruta elegida no es traducir todo el C++ a JavaScript a mano:
 
-## Probar en local
+1. **N64Recomp** toma instrucciones MIPS del programa N64 y genera funciones en C.
+2. Las funciones C y el runtime C++ se compilan a **WebAssembly** con Emscripten.
+3. **JavaScript** conecta el módulo WASM con el navegador: canvas, teclado, mandos, audio, archivos y ciclo de vida.
+4. El renderizador nativo debe sustituirse o portarse a una API compatible con navegador.
 
-No hace falta instalar dependencias:
+La carpeta \`wasm/\` contiene una primera prueba ejecutable de C++ → WASM → JavaScript con operaciones MIPS de 32 bits. No es todavía el código recompilado del juego.
 
-\`\`\`bash
-npm test
-npm run build
-\`\`\`
+## Estado honesto
 
-Para abrir la página con un servidor estático, publica el contenido de \`dist/\` o usa GitHub Pages.
+- [x] Página web base e inspector local de cabeceras N64.
+- [x] Prueba de compilación C++ a WebAssembly en GitHub Actions.
+- [x] Prueba de llamada JavaScript → WebAssembly.
+- [ ] Portar el runtime N64ModernRuntime a navegador.
+- [ ] Sustituir el backend gráfico de escritorio por WebGPU/WebGL.
+- [ ] Preparar metadatos para la revisión de ROM que queremos soportar.
+- [ ] Integrar y probar el código de juego recompilado.
 
-## Activar GitHub Pages
+**Todavía no es un juego jugable.** El puente WASM solo demuestra que el código C++ puede ejecutarse desde el navegador.
 
-1. Abre **Settings → Pages** en este repositorio.
-2. En **Build and deployment**, elige **GitHub Actions**.
-3. Envía un cambio a \`main\` o ejecuta el workflow manualmente desde **Actions**.
-4. La URL publicada aparecerá en el resumen del workflow.
+## Compatibilidad de ROM
 
-## Editar archivos desde GitHub
+El proyecto upstream [JonB-Dev/oot-recompiled](https://github.com/JonB-Dev/oot-recompiled) documenta como objetivo la ROM **NTSC-U 1.0**. Sus tablas de símbolos de OoT también están identificadas como \`ntsc-1.0\`.
 
-Abre cualquier archivo de texto, pulsa el lápiz (**Edit this file**), realiza los cambios y guarda con **Commit changes**. Para agregar archivos, entra en **Add file → Create new file** y escribe la ruta, por ejemplo \`src/rom/rom-loader.js\`.
+Nuestra ROM española se identificó anteriormente como basada en **NTSC-U 1.1**. No debemos intentar compilarla con los símbolos 1.0: primero habrá que preparar y verificar un perfil de símbolos/direcciones compatible con 1.1 y con la traducción. El sitio no sube ni incorpora ROMs al resultado publicado.
+
+## Cómo se construye desde GitHub
+
+En cada push a \`main\`, GitHub Actions:
+
+1. Ejecuta pruebas JavaScript.
+2. Construye la página estática.
+3. Instala Emscripten en el runner.
+4. Compila \`wasm/bridge.cpp\` a \`dist/wasm/oot-bridge.js\` y \`oot-bridge.wasm\`.
+5. Ejecuta una prueba en Node.js contra el WebAssembly generado.
+6. Prepara el artefacto para GitHub Pages.
+
+No necesitas instalar Linux, Python ni Emscripten en el Chromebook.
+
+Para publicar, entra en **Settings → Pages** y selecciona **GitHub Actions** como fuente.
 
 ## Estructura
 
-- \`index.html\`: interfaz web.
-- \`styles.css\`: estilos.
+- \`index.html\` y \`styles.css\`: interfaz web.
 - \`src/main.js\`: interacción de la página.
-- \`src/rom/rom-loader.js\`: lectura y normalización de cabeceras N64.
-- \`src/core/architecture.md\`: límites y diseño previsto del núcleo de emulación.
+- \`src/rom/rom-loader.js\`: inspección de cabeceras N64.
+- \`src/runtime/mips-reference.js\`: operaciones de referencia en JavaScript.
+- \`src/runtime/wasm-bridge.js\`: conecta el navegador con el módulo WASM.
+- \`wasm/bridge.cpp\`: pequeña prueba C++ compilada a WASM.
+- \`wasm/PORTING.md\`: plan de adaptación del proyecto original.
 - \`tests/\`: pruebas automáticas.
-- \`scripts/build-site.mjs\`: prepara los archivos estáticos para Pages.
-- \`.github/workflows/pages.yml\`: pruebas y despliegue.
+- \`.github/workflows/pages.yml\`: pruebas, compilación WASM y despliegue.
 
-## Próximas etapas técnicas
+## Editar desde GitHub
 
-1. Definir y probar memoria, CPU MIPS R4300i y bus de cartucho.
-2. Implementar RSP y RDP por separado, con pruebas de instrucciones y renderizado.
-3. Añadir audio, mandos y sincronización de fotogramas.
-4. Conectar el núcleo al lienzo WebGL 2 y comprobar compatibilidad con ROMs propias del usuario.
-
-No se debe presentar el proyecto como un port jugable hasta que exista un núcleo N64 funcional y supere pruebas reales.
+Abre un archivo, pulsa el lápiz (**Edit this file**) y guarda con **Commit changes**. Para crear uno nuevo, usa **Add file → Create new file**. Los cambios se compilan automáticamente desde GitHub Actions.
