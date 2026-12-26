@@ -8,7 +8,7 @@ function makeHeader() {
   bytes.set([0x12, 0x34, 0x56, 0x78], 0x10);
   bytes.set([0x9a, 0xbc, 0xde, 0xf0], 0x14);
   bytes.set(new TextEncoder().encode("TEST ROM"), 0x20);
-  bytes.set(new TextEncoder().encode("TE"), 0x3c);
+  bytes.set(new TextEncoder().encode("NZL"), 0x3b);
   bytes[0x3e] = 0x45;
   bytes[0x3f] = 1;
   return bytes;
@@ -17,7 +17,7 @@ function makeHeader() {
 test("inspecciona los campos principales de una cabecera z64", () => {
   const rom = inspectRom(makeHeader());
   assert.equal(rom.title, "TEST ROM");
-  assert.equal(rom.gameCode, "TE");
+  assert.equal(rom.gameCode, "NZL");
   assert.equal(rom.region, "Estados Unidos");
   assert.equal(rom.revision, 1);
   assert.equal(rom.crc1, "0x12345678");
