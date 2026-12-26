@@ -1,9 +1,9 @@
 {
-  "name": "ocarina-web-independent",
-  "version": "0.1.0",
+  "name": "ocarina-web-launcher",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
-  "description": "Base web independiente y editable desde GitHub para experimentación N64.",
+  "description": "Portal de lanzamiento a la compilación web comunitaria de OoT: Recompiled.",
   "scripts": {
     "test": "node --test",
     "build": "node scripts/build-site.mjs"

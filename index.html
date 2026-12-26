@@ -3,124 +3,80 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101b19">
-  <meta name="description" content="Port web experimental de Ocarina of Time con WebAssembly y JavaScript.">
-  <title>Ocarina Web · Renderizador de habitaciones</title>
+  <meta name="theme-color" content="#10180f">
+  <meta name="description" content="Juega Ocarina of Time en el navegador con OoT: Recompiled y WebGPU.">
+  <title>Ocarina of Time · Recompiled Web</title>
   <link rel="stylesheet" href="./styles.css">
-  <link rel="stylesheet" href="./src/runtime/scene-inspector.css">
-  <script type="module" src="./src/main.js"></script>
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="./" aria-label="Ocarina Web, inicio">
-      <span class="brand-mark" aria-hidden="true">OW</span>
+    <a class="brand" href="./">
+      <span class="brand-mark">OOT</span>
       <span>OCARINA <strong>WEB</strong></span>
     </a>
-    <span class="topbar-tag">PORT WEB NATIVO · HITO 4</span>
+    <span class="top-note">RECOMPILACIÓN ESTÁTICA · WEBGPU</span>
   </header>
 
-  <main class="page-shell">
-    <section class="intro">
-      <p class="eyebrow">PROYECTO WEB · NINTENDO 64</p>
-      <h1>El renderizador de habitaciones <span>ya tiene una primera versión.</span></h1>
-      <p class="intro-copy">Estamos conectando la ROM con el renderizador WebGL2. Ahora puedes intentar cargar una habitación original y recorrer su geometría básica con movimiento y cámara; todavía no es el juego completo.</p>
-      <div class="status-line"><span class="status-dot"></span> HITO TÉCNICO 4/6 <span class="status-divider">/</span> Primer visor jugable de habitaciones</div>
+  <main class="shell">
+    <section class="hero">
+      <p class="eyebrow">THE LEGEND OF ZELDA · NINTENDO 64</p>
+      <h1>Ocarina of Time<span>.</span><br><em>Ahora sí, el juego original.</em></h1>
+      <p class="lead">Esta página abre una compilación web jugable basada en <strong>OoT: Recompiled</strong>. El código MIPS del juego se recompila para ejecutarse en el navegador mediante WebAssembly y WebGPU; no es el visor de habitaciones experimental ni una emulación tradicional de Nintendo 64.</p>
+      <a class="play" href="https://n64hub.com/ocarina-of-time/" target="_blank" rel="noopener noreferrer">
+        <span class="play-icon">▶</span>
+        <span><b>JUGAR OCARINA OF TIME</b><small>Abrir la versión web recompilada</small></span>
+        <span class="external">↗</span>
+      </a>
+      <p class="open-note">El juego se abre en una pestaña nueva. Tu ROM se selecciona dentro de su propio lanzador y permanece en el almacenamiento de ese navegador.</p>
     </section>
 
-    <section class="workspace" aria-labelledby="workspace-title">
-      <div class="section-heading">
-        <div>
-          <p class="eyebrow">01 / HERRAMIENTAS</p>
-          <h2 id="workspace-title">Inspeccionar una ROM</h2>
-        </div>
-        <span class="local-pill">LOCAL · SIN SUBIDAS</span>
+    <section class="requirements">
+      <div class="section-title">
+        <p class="eyebrow">ANTES DE JUGAR</p>
+        <h2>Requisitos de la versión web</h2>
       </div>
-
-      <div class="dropzone" id="dropzone">
-        <div class="upload-icon" aria-hidden="true">↑</div>
-        <h3>Abre un archivo de Nintendo 64</h3>
-        <p>Selecciona un archivo .z64, .v64 o .n64 desde tu dispositivo.</p>
-        <label class="file-button" for="rom-file">Seleccionar ROM</label>
-        <input id="rom-file" type="file" accept=".z64,.v64,.n64,application/octet-stream">
-        <p class="privacy-note">El archivo se procesa en este navegador. No se envía ni se guarda en el repositorio.</p>
+      <div class="grid">
+        <article class="info">
+          <span class="number">01</span>
+          <h3>ROM compatible</h3>
+          <p>La versión web publicada indica compatibilidad con <strong>Ocarina of Time NTSC-U 1.0</strong>. Debes seleccionar tu propia copia en el lanzador.</p>
+        </article>
+        <article class="info">
+          <span class="number">02</span>
+          <h3>WebGPU</h3>
+          <p>Necesita un navegador con WebGPU. El proyecto web documenta Chrome o Edge 113+, y Firefox 141+ en Windows.</p>
+        </article>
+        <article class="info">
+          <span class="number">03</span>
+          <h3>La ROM se queda contigo</h3>
+          <p>El sitio no incluye el juego ni entrega una ROM. La seleccionas desde tu dispositivo y se conserva en el almacenamiento del navegador.</p>
+        </article>
       </div>
-
-      <p id="status" class="status-message" role="status" aria-live="polite">Todavía no has seleccionado ningún archivo.</p>
-
-      <section id="rom-panel" class="rom-panel" hidden aria-labelledby="rom-title">
-        <div class="rom-panel-head">
-          <div>
-            <p class="eyebrow">CABECERA DETECTADA</p>
-            <h3 id="rom-title">Información de la ROM</h3>
-          </div>
-          <span id="rom-format" class="format-tag">N64</span>
-        </div>
-        <dl id="rom-details" class="details-grid"></dl>
-      </section>
+      <p class="compat-note"><strong>Importante:</strong> una ROM NTSC-U 1.1, de otra región o modificada/traducida no está confirmada por esta compilación. No puedo asegurar que el archivo español que usamos antes sea compatible.</p>
     </section>
 
-    <section class="runtime" aria-labelledby="runtime-title">
-      <div class="runtime-heading">
-        <div>
-          <p class="eyebrow">02 / EJECUCIÓN</p>
-          <h2 id="runtime-title">Explorar una habitación original</h2>
-        </div>
-        <span class="pending-tag">WASM + WEBGL2</span>
+    <section class="source">
+      <div>
+        <p class="eyebrow">CÓDIGO Y PROCEDENCIA</p>
+        <h2>Basado en OoT: Recompiled</h2>
+        <p>La compilación web la mantiene la comunidad de N64Recomp-browser y parte del proyecto OoT: Recompiled de JonB-Dev. Es un fork web comunitario, no una versión oficial publicada por el autor original.</p>
       </div>
-      <div class="game-shell">
-        <div class="game-toolbar">
-          <span id="game-status" class="game-status">Preparando WebAssembly y WebGL2…</span>
-          <div class="game-actions">
-            <button id="game-save" type="button">Guardar</button>
-            <button id="game-pause" type="button">Pausar</button>
-            <button id="game-reset" type="button">Reiniciar</button>
-            <button id="game-fullscreen" type="button">Pantalla completa</button>
-          </div>
-        </div>
-        <canvas id="game-canvas" aria-label="Vista 3D de una habitación de Ocarina of Time o escena de prueba"></canvas>
-        <div class="game-info">
-          <span id="game-message" aria-live="polite">Cargando el runtime…</span>
-          <strong id="game-gems">Objeto: 0/1</strong>
-        </div>
-        <p class="prototype-note">El modo inicial sigue siendo una escena de prueba. Abre una ROM NTSC-U 1.1, busca una escena y pulsa «Probar en el juego» en una habitación compatible. Esta primera versión convierte una parte de las display lists F3DEX2 a triángulos WebGL2; aún faltan texturas, matrices, colisiones y la lógica original de Link.</p>
-      </div>
-
-      <div class="wasm-console">
-        <div class="wasm-heading">
-          <div>
-            <p class="eyebrow">03 / PRUEBA TÉCNICA</p>
-            <h3>Validación del puente MIPS</h3>
-          </div>
-          <span id="wasm-status" class="wasm-tag">Cargando módulo…</span>
-        </div>
-        <p class="wasm-copy">Esta prueba verifica operaciones MIPS del puente inicial. El nuevo módulo WASM de simulación también se comprueba automáticamente en GitHub Actions.</p>
-        <div class="wasm-actions">
-          <button id="wasm-test" class="test-button" type="button" disabled>Ejecutar prueba MIPS</button>
-          <output id="wasm-result" class="wasm-result" aria-live="polite">Esperando WebAssembly…</output>
-        </div>
+      <div class="links">
+        <a href="https://github.com/JonB-Dev/oot-recompiled" target="_blank" rel="noopener noreferrer">Proyecto OoT: Recompiled ↗</a>
+        <a href="https://github.com/n64hub/oot-recompiled-web" target="_blank" rel="noopener noreferrer">Compilación web y código ↗</a>
+        <a href="https://github.com/n64hub/N64Recomp-browser" target="_blank" rel="noopener noreferrer">N64Recomp-browser ↗</a>
       </div>
     </section>
 
-    <section class="roadmap" aria-labelledby="roadmap-title">
-      <p class="eyebrow">04 / DESARROLLO</p>
-      <h2 id="roadmap-title">Plan de port</h2>
-      <div class="progress-panel">
-        <div class="progress-label"><span>Hitos 1–4 · Runtime, lector, extractor y primer renderizador</span><strong>75%</strong></div>
-        <div class="progress-track"><span style="width:75%"></span></div>
-        <p>Estimación del plan técnico del port, no del porcentaje del juego completado. Ya se intenta convertir geometría original de habitaciones y recorrerla con el runtime; faltan texturas, colisiones, actores y lógica real de juego.</p>
-      </div>
-      <div class="roadmap-grid">
-        <article class="roadmap-card"><span>01</span><h3>Runtime web</h3><p>Simulación WASM, bucle estable, WebGL2, controles y guardado.</p><small>PROTOTIPO LISTO</small></article>
-        <article class="roadmap-card"><span>02</span><h3>Lector de escenas</h3><p>Comandos, actores, habitaciones y compresión Yaz0/MIO0.</p><small>LECTOR WASM LISTO</small></article>
-        <article class="roadmap-card"><span>03</span><h3>Extractor DMA</h3><p>Localizar escenas y habitaciones en la ROM y exportarlas localmente.</p><small>EXTRACCIÓN LISTA</small></article>
-        <article class="roadmap-card"><span>04</span><h3>Renderizador de habitaciones</h3><p>Cabeceras de malla y parte de F3DEX2 convertidas a triángulos WebGL2.</p><small>PRIMER PROTOTIPO</small></article>
-      </div>
+    <section class="prototype">
+      <span class="prototype-tag">EXPERIMENTO ARCHIVADO</span>
+      <p>El lector de ROM, extractor DMA y renderizador parcial que construimos antes se conservan en el repositorio como pruebas técnicas, pero ya no se presentan como si fueran el juego completo. La portada actual abre la compilación web recompilada.</p>
     </section>
   </main>
 
-  <footer class="footer">
-    <span>OCARINA WEB · PROYECTO EXPERIMENTAL</span>
-    <span>Desarrollo desde GitHub · Construcción con Actions.</span>
+  <footer>
+    <span>OCARINA WEB</span>
+    <span>Este portal no aloja ROMs ni recursos del juego.</span>
   </footer>
 </body>
 </html>

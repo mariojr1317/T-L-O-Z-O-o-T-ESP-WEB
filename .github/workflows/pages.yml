@@ -1,4 +1,4 @@
-name: Verify decompilation, build WebAssembly and deploy
+name: Test and deploy Ocarina Web launcher
 
 on:
   push:
@@ -10,107 +10,29 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  verify-decompilation-source:
-    name: Verify zeldaret/oot decompilation source
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    steps:
-      - name: Checkout this project
-        uses: actions/checkout@v4
-      - name: Checkout pinned zeldaret/oot source
-        uses: actions/checkout@v4
-        with:
-          repository: zeldaret/oot
-          ref: 9c488d1fc73b1706eeabaf6cda76798161ca1ede
-          path: upstream/zeldaret-oot
-      - name: Verify scene and room structures
-        run: |
-          test -s upstream/zeldaret-oot/include/scene.h
-          test -s upstream/zeldaret-oot/include/room.h
-          test -s upstream/zeldaret-oot/baseroms/ntsc-1.1/config.yml
-          test -s upstream/zeldaret-oot/tools/assets/extract/extase_oot64/scene_commands_resource.py
-          grep -q 'typedef union SceneCmd' upstream/zeldaret-oot/include/scene.h
-          grep -q 'SCENE_CMD_ID_END' upstream/zeldaret-oot/include/scene.h
-          grep -q 'dmadata_start: 0x7430' upstream/zeldaret-oot/baseroms/ntsc-1.1/config.yml
   test-and-build:
-    name: Test JavaScript and build WebAssembly
+    name: Test prototype utilities and build launcher
     runs-on: ubuntu-latest
     permissions:
       contents: read
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
-
       - name: Run JavaScript tests
         run: npm test
-
-      - name: Build static site
+      - name: Build launcher site
         run: npm run build
-
-      - name: Set up Emscripten
-        uses: emscripten-core/setup-emsdk@v15
-        with:
-          version: 5.0.1
-
-      - name: Compile C++ bridge to WebAssembly
-        run: |
-          mkdir -p dist/wasm
-          em++ wasm/bridge.cpp \
-            -std=c++20 \
-            -O2 \
-            -sWASM=1 \
-            -sMODULARIZE=1 \
-            -sEXPORT_ES6=1 \
-            -sENVIRONMENT=web,node \
-            -sEXPORTED_FUNCTIONS='["_oot_mips_addiu","_oot_mips_ori","_oot_mips_lui","_oot_mips_sign_extend_16"]' \
-            -o dist/wasm/oot-bridge.js
-
-      - name: Compile native web runtime to WebAssembly
-        run: |
-          em++ wasm/web_core.cpp \
-            -std=c++20 \
-            -O2 \
-            -sWASM=1 \
-            -sMODULARIZE=1 \
-            -sEXPORT_ES6=1 \
-            -sENVIRONMENT=web,node \
-            -sEXPORTED_FUNCTIONS='["_oot_web_reset","_oot_web_set_position","_oot_web_set_position3","_oot_web_set_world_mode","_oot_web_step","_oot_web_get_x","_oot_web_get_y","_oot_web_get_z","_oot_web_get_yaw","_oot_web_get_vx","_oot_web_get_vz","_oot_web_is_grounded"]' \
-            -o dist/wasm/oot-web-core.js
-
-      - name: Test compiled WebAssembly modules
-        run: |
-          node tests/wasm-smoke.mjs
-          node tests/web-core-smoke.mjs
-
-      - name: Compile scene reader to WebAssembly
-        run: |
-          em++ wasm/scene_reader.cpp \
-            -std=c++20 \
-            -O2 \
-            -sWASM=1 \
-            -sMODULARIZE=1 \
-            -sEXPORT_ES6=1 \
-            -sENVIRONMENT=web,node \
-            -sALLOW_MEMORY_GROWTH=1 \
-            -sEXPORTED_RUNTIME_METHODS='["HEAPU8"]' \
-            -sEXPORTED_FUNCTIONS='["_malloc","_free","_oot_scene_load","_oot_scene_get_status","_oot_scene_is_compressed","_oot_scene_get_input_size","_oot_scene_get_decoded_size","_oot_scene_get_command_count","_oot_scene_get_command_id","_oot_scene_get_command_count_field","_oot_scene_get_command_data","_oot_scene_get_actor_count","_oot_scene_get_player_entry_count","_oot_scene_actor_is_player","_oot_scene_get_actor_id","_oot_scene_get_actor_x","_oot_scene_get_actor_y","_oot_scene_get_actor_z","_oot_scene_get_actor_rot_x","_oot_scene_get_actor_rot_y","_oot_scene_get_actor_rot_z","_oot_scene_get_actor_params","_oot_scene_get_room_count","_oot_scene_get_room_start","_oot_scene_get_room_end","_oot_scene_has_spawn_list","_oot_scene_get_spawn_pointer","_oot_scene_has_collision","_oot_scene_get_room_shape","_oot_scene_get_unresolved_pointer_count"]' \
-            -o dist/wasm/oot-scene-reader.js
-
-      - name: Test scene reader WebAssembly
-        run: node tests/scene-reader-smoke.mjs
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
           path: dist
 
   deploy:
-    needs: [verify-decompilation-source, test-and-build]
+    needs: test-and-build
     runs-on: ubuntu-latest
     permissions:
       pages: write

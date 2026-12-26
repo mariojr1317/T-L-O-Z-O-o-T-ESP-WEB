@@ -1,8 +1,7 @@
-import { cp, mkdir, rm } from "node:fs/promises";
+import { mkdir, rm, copyFile } from "node:fs/promises";
 
 await rm("dist", { recursive: true, force: true });
 await mkdir("dist", { recursive: true });
-await cp("index.html", "dist/index.html");
-await cp("styles.css", "dist/styles.css");
-await cp("src", "dist/src", { recursive: true });
-console.log("Sitio preparado en dist/.");
+await copyFile("index.html", "dist/index.html");
+await copyFile("styles.css", "dist/styles.css");
+console.log("Portal de lanzamiento de Ocarina Web preparado en dist/.");
