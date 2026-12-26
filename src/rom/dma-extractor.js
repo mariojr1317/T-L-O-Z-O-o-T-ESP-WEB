@@ -1,4 +1,4 @@
-import { normalizeRomBytes, inspectRom } from "./rom-loader.js";
+import { normalizeRomBytes, inspectNormalizedRom } from "./rom-loader.js";
 
 export const OOT_US_11_DMA_TABLE_OFFSET = 0x7430;
 export const OOT_US_11_GAME_CODE = "NZL";
@@ -36,7 +36,7 @@ export function isSupportedOotUs11(romInfo) {
 
 export function inspectSupportedOotRom(input) {
   const normalized = normalizeRomBytes(input);
-  const info = inspectRom(normalized.bytes);
+  const info = inspectNormalizedRom(normalized.bytes, normalized.byteOrder);
   if (!isSupportedOotUs11(info)) {
     throw new Error(
       "Esta etapa usa la tabla DMA de Ocarina of Time NTSC-U 1.1 (NZL-E, revisión 1). " +
