@@ -1,40 +1,36 @@
-# Ocarina Web — port web en desarrollo
+# Ocarina Web — port web nativo en desarrollo
 
-Proyecto experimental para llevar la lógica de Ocarina of Time a una ejecución web nativa mediante WebAssembly y APIs del navegador. El objetivo es no depender de un emulador N64 dentro de la página.
+Proyecto para llevar la lógica de la decompilación de Ocarina of Time al navegador mediante WebAssembly y APIs web, sin emular una Nintendo 64 dentro de la página.
 
-## Estado del proyecto
+## Estado técnico: hito 2
 
-**Hito 1: base del runtime web — completado como prototipo técnico (aprox. 15% del plan de port).**
+**Estimación: 25% del plan técnico de port.** No significa que el 25% del juego original esté completado ni que ya sea jugable.
 
-La página ya incluye:
-- Un núcleo de simulación C++ compilado a WASM.
-- Simulación a paso fijo de 60 Hz, movimiento, gravedad y salto.
-- Renderizado 3D temporal con WebGL2.
-- Teclado, mandos, cámara, guardado local y detección de un objeto.
-- Pruebas automatizadas para el módulo WASM y las operaciones MIPS del puente anterior.
+La página incluye:
+- Núcleo de simulación C++ → WASM y escenario temporal WebGL2.
+- Controles, cámara, salto, guardado local y bucle fijo de simulación.
+- Lector C++ → WASM de comandos de escenas basado en las estructuras públicas de zeldaret/oot.
+- Lectura de entradas del jugador, actores, habitaciones y referencias de spawn/colisión.
+- Descompresión local Yaz0 y MIO0, límites de memoria y validaciones de punteros.
+- Pruebas automatizadas con segmentos sintéticos comprimidos y sin comprimir.
 
-**Importante:** el 15% es una estimación del plan de infraestructura web, no del juego completo. La escena visible es un escenario técnico temporal; no usa recursos ni lógica original de Ocarina of Time. El juego todavía no es jugable.
+## Probar
 
-## Arquitectura objetivo
+Página: https://mariojr1317.github.io/T-L-O-Z-O-o-T-ESP-WEB/
 
-1. Código de juego de la decompilación, adaptado por módulos a una plataforma compatible con navegador.
-2. Runtime web para memoria, actores, temporización, audio, almacenamiento y tareas del juego.
-3. Backend gráfico WebGL2/WebGPU que consuma la representación gráfica del juego.
-4. Integración de escenas, modelos, animaciones, colisiones e interfaz a partir de recursos aportados localmente por el usuario.
-5. Pruebas funcionales y de rendimiento en ChromeOS.
+En la sección **Lector de segmentos de escena**, selecciona un segmento ya extraído (no la ROM completa). El archivo se procesa dentro del navegador y no se sube al repositorio.
 
-No se convertirá cada archivo C/C++ a JavaScript a mano. El código compatible permanecerá en WASM; JavaScript se ocupará de las APIs web.
+## Límites actuales
 
-## Versión y recursos
+Ocarina of Time todavía no es jugable: la escena 3D visible sigue siendo temporal. El lector no extrae automáticamente datos del ROM, no renderiza display lists, no prepara colisiones y no ejecuta la lógica real del jugador. El próximo hito es un extractor local para los segmentos de la ROM y el inicio de un port de módulos reales de la decompilación.
 
-La ROM española identificada en el proyecto está basada en NTSC-U 1.1. Los perfiles/símbolos NTSC-U 1.0 de OoT Recompiled no deben aplicarse a esa versión. El sitio no incluye ROMs ni archivos de juego protegidos. Los recursos originales deberán ser aportados y procesados localmente por el usuario cuando se implemente ese flujo.
+## Fuente
+
+- Decompilación principal: https://github.com/zeldaret/oot
+- Revisión fijada para verificación: 9c488d1fc73b1706eeabaf6cda76798161ca1ede
+- No se incluyen ROMs ni recursos de juego protegidos.
+- La compatibilidad debe respetar la versión exacta del ROM y sus direcciones.
 
 ## Compilación
 
-GitHub Actions ejecuta las pruebas, compila los módulos C++ a WASM con Emscripten y publica la página. No necesitas instalar Linux, Python ni Emscripten en el Chromebook.
-
-## Documentación
-
-- wasm/WEB_RUNTIME.md: alcance del primer hito web.
-- wasm/PORTING.md: análisis de arquitectura y adaptación.
-- THIRD_PARTY_NOTICES.md: procedencia y licencias.
+GitHub Actions verifica la fuente pública, ejecuta pruebas, compila los módulos C++ a WebAssembly y publica Pages. No necesitas instalar Linux ni Emscripten en el Chromebook.
