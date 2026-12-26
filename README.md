@@ -1,63 +1,40 @@
-# Ocarina Web — port web basado en recompilación estática
+# Ocarina Web — port web en desarrollo
 
-Proyecto experimental para llevar Ocarina of Time al navegador, desarrollando desde GitHub y usando GitHub Actions para compilar WebAssembly.
+Proyecto experimental para llevar la lógica de Ocarina of Time a una ejecución web nativa mediante WebAssembly y APIs del navegador. El objetivo es no depender de un emulador N64 dentro de la página.
 
-## Enfoque técnico
+## Estado del proyecto
 
-Tomamos como referencia el proyecto público original **[OoT: Recompiled](https://github.com/JonB-Dev/oot-recompiled)**, no una copia anterior creada para este repositorio.
+**Hito 1: base del runtime web — completado como prototipo técnico (aprox. 15% del plan de port).**
 
-La ruta elegida no es traducir todo el C++ a JavaScript a mano:
+La página ya incluye:
+- Un núcleo de simulación C++ compilado a WASM.
+- Simulación a paso fijo de 60 Hz, movimiento, gravedad y salto.
+- Renderizado 3D temporal con WebGL2.
+- Teclado, mandos, cámara, guardado local y detección de un objeto.
+- Pruebas automatizadas para el módulo WASM y las operaciones MIPS del puente anterior.
 
-1. **N64Recomp** toma instrucciones MIPS del programa N64 y genera funciones en C.
-2. Las funciones C y las partes del runtime C++ se compilan a **WebAssembly** con Emscripten.
-3. **JavaScript** conecta el módulo WASM con el navegador: canvas, teclado, mandos, audio, archivos y ciclo de vida.
-4. El renderizador nativo debe sustituirse o portarse a una API compatible con navegador.
+**Importante:** el 15% es una estimación del plan de infraestructura web, no del juego completo. La escena visible es un escenario técnico temporal; no usa recursos ni lógica original de Ocarina of Time. El juego todavía no es jugable.
 
-La carpeta `wasm/` contiene una prueba ejecutable de C++ → WASM → JavaScript con operaciones MIPS de 32 bits. No es todavía el código recompilado del juego.
+## Arquitectura objetivo
 
-## Estado
+1. Código de juego de la decompilación, adaptado por módulos a una plataforma compatible con navegador.
+2. Runtime web para memoria, actores, temporización, audio, almacenamiento y tareas del juego.
+3. Backend gráfico WebGL2/WebGPU que consuma la representación gráfica del juego.
+4. Integración de escenas, modelos, animaciones, colisiones e interfaz a partir de recursos aportados localmente por el usuario.
+5. Pruebas funcionales y de rendimiento en ChromeOS.
 
-- [x] Página web e inspector local de cabeceras N64.
-- [x] C++ compilado a WebAssembly en GitHub Actions.
-- [x] Llamadas JavaScript → WebAssembly verificadas.
-- [x] Herramienta original N64Recomp compilada en Linux por GitHub Actions.
-- [x] Perfil NTSC-U 1.0 original de OoT Recompiled descargado como referencia de build.
-- [ ] Adaptar N64ModernRuntime/librecomp al navegador.
-- [ ] Sustituir el backend gráfico de escritorio por WebGPU/WebGL.
-- [ ] Preparar un perfil correcto para la ROM NTSC-U 1.1 española.
-- [ ] Generar las funciones del juego y probarlas con el runtime web.
+No se convertirá cada archivo C/C++ a JavaScript a mano. El código compatible permanecerá en WASM; JavaScript se ocupará de las APIs web.
 
-**Todavía no es un juego jugable.** El puente WASM es una prueba de interoperabilidad, y el trabajo de N64Recomp es una herramienta host para generar código; todavía no ejecuta el juego dentro de la página.
+## Versión y recursos
 
-## Compatibilidad de ROM
+La ROM española identificada en el proyecto está basada en NTSC-U 1.1. Los perfiles/símbolos NTSC-U 1.0 de OoT Recompiled no deben aplicarse a esa versión. El sitio no incluye ROMs ni archivos de juego protegidos. Los recursos originales deberán ser aportados y procesados localmente por el usuario cuando se implemente ese flujo.
 
-El proyecto upstream [JonB-Dev/oot-recompiled](https://github.com/JonB-Dev/oot-recompiled) documenta como objetivo la ROM **NTSC-U 1.0**. Sus tablas de símbolos también están identificadas como `ntsc-1.0`.
+## Compilación
 
-La ROM española que ya identificamos está basada en **NTSC-U 1.1**. No usaremos los símbolos 1.0 contra esa ROM. Primero hay que preparar y verificar un perfil de versión correcto para 1.1 y la traducción. El sitio no sube ni incorpora ROMs al resultado publicado.
+GitHub Actions ejecuta las pruebas, compila los módulos C++ a WASM con Emscripten y publica la página. No necesitas instalar Linux, Python ni Emscripten en el Chromebook.
 
-## GitHub Actions
+## Documentación
 
-En cada push a `main`, GitHub ejecuta dos trabajos:
-
-- **Build original N64Recomp:** obtiene OoT Recompiled original y el generador N64Recomp, compila el CLI en Linux y verifica el perfil upstream NTSC-U 1.0.
-- **WebAssembly:** ejecuta pruebas JavaScript, compila `wasm/bridge.cpp` a `dist/wasm/oot-bridge.js` y `oot-bridge.wasm`, y ejecuta una prueba real en Node.js contra el WASM.
-
-La publicación de Pages ocurre solo cuando ambos trabajos terminan correctamente. No necesitas instalar Linux, Python ni Emscripten en el Chromebook.
-
-Para publicar, entra en **Settings → Pages** y selecciona **GitHub Actions** como fuente si todavía no está seleccionado.
-
-## Estructura
-
-- `index.html` y `styles.css`: interfaz web.
-- `src/main.js`: interacción de la página.
-- `src/rom/rom-loader.js`: inspección de cabeceras N64.
-- `src/runtime/mips-reference.js`: operaciones de referencia en JavaScript.
-- `src/runtime/wasm-bridge.js`: conecta el navegador con el módulo WASM.
-- `wasm/bridge.cpp`: prueba C++ compilada a WASM.
-- `wasm/PORTING.md`: plan de adaptación del proyecto original.
-- `THIRD_PARTY_NOTICES.md`: procedencia y licencias.
-- `.github/workflows/pages.yml`: pruebas, compilación y despliegue.
-
-## Editar desde GitHub
-
-Abre un archivo, pulsa el lápiz (**Edit this file**) y guarda con **Commit changes**. Para crear uno nuevo, usa **Add file → Create new file**. Los cambios se compilan automáticamente desde GitHub Actions.
+- wasm/WEB_RUNTIME.md: alcance del primer hito web.
+- wasm/PORTING.md: análisis de arquitectura y adaptación.
+- THIRD_PARTY_NOTICES.md: procedencia y licencias.

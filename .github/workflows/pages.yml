@@ -95,8 +95,22 @@ jobs:
             -sEXPORTED_FUNCTIONS='["_oot_mips_addiu","_oot_mips_ori","_oot_mips_lui","_oot_mips_sign_extend_16"]' \
             -o dist/wasm/oot-bridge.js
 
-      - name: Test compiled WebAssembly module
-        run: node tests/wasm-smoke.mjs
+      - name: Compile native web runtime to WebAssembly
+        run: |
+          em++ wasm/web_core.cpp \
+            -std=c++20 \
+            -O2 \
+            -sWASM=1 \
+            -sMODULARIZE=1 \
+            -sEXPORT_ES6=1 \
+            -sENVIRONMENT=web,node \
+            -sEXPORTED_FUNCTIONS='["_oot_web_reset","_oot_web_set_position","_oot_web_step","_oot_web_get_x","_oot_web_get_y","_oot_web_get_z","_oot_web_get_yaw","_oot_web_get_vx","_oot_web_get_vz","_oot_web_is_grounded"]' \
+            -o dist/wasm/oot-web-core.js
+
+      - name: Test compiled WebAssembly modules
+        run: |
+          node tests/wasm-smoke.mjs
+          node tests/web-core-smoke.mjs
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3

@@ -1,6 +1,7 @@
 import { inspectRom, formatBytes } from "./rom/rom-loader.js";
 import { loadOotWasmBridge } from "./runtime/wasm-bridge.js";
 import * as MipsReference from "./runtime/mips-reference.js";
+import { startWebGame } from "./runtime/web-game.js";
 
 const fileInput = document.querySelector("#rom-file");
 const dropzone = document.querySelector("#dropzone");
@@ -137,3 +138,4 @@ function runWasmChecks() {
 
 wasmTestButton.addEventListener("click", runWasmChecks);
 initializeWasmBridge();
+startWebGame();

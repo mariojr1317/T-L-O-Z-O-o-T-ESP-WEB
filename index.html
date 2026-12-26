@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101b19">
   <meta name="description" content="Port web experimental de Ocarina of Time con WebAssembly y JavaScript.">
-  <title>Ocarina Web · Laboratorio N64</title>
+  <title>Ocarina Web · Runtime Web</title>
   <link rel="stylesheet" href="./styles.css">
   <script type="module" src="./src/main.js"></script>
 </head>
@@ -15,15 +15,15 @@
       <span class="brand-mark" aria-hidden="true">OW</span>
       <span>OCARINA <strong>WEB</strong></span>
     </a>
-    <span class="topbar-tag">LABORATORIO INDEPENDIENTE</span>
+    <span class="topbar-tag">PORT WEB NATIVO · HITO 1</span>
   </header>
 
   <main class="page-shell">
     <section class="intro">
       <p class="eyebrow">PROYECTO WEB · NINTENDO 64</p>
-      <h1>Una nueva base para <span>Hyrule.</span></h1>
-      <p class="intro-copy">Usamos recompilación estática para llevar el código del juego a una plataforma compatible con navegador. C++ y C se compilan a WebAssembly; JavaScript conecta el motor con Chrome.</p>
-      <div class="status-line"><span class="status-dot"></span> Puente WebAssembly en desarrollo <span class="status-divider">/</span> Juego pendiente</div>
+      <h1>El runtime web ya <span>se puede probar.</span></h1>
+      <p class="intro-copy">Estamos construyendo una ejecución web nativa: simulación C++ en WebAssembly, renderizado WebGL2 y controles del navegador. Esta primera escena es un banco de pruebas, no el contenido original de Ocarina of Time.</p>
+      <div class="status-line"><span class="status-dot"></span> HITO TÉCNICO 1/7 <span class="status-divider">/</span> Escena temporal jugable</div>
     </section>
 
     <section class="workspace" aria-labelledby="workspace-title">
@@ -62,27 +62,37 @@
       <div class="runtime-heading">
         <div>
           <p class="eyebrow">02 / EJECUCIÓN</p>
-          <h2 id="runtime-title">Área del juego</h2>
+          <h2 id="runtime-title">Prueba jugable del runtime</h2>
         </div>
-        <span class="pending-tag">NÚCLEO PENDIENTE</span>
+        <span class="pending-tag">WASM + WEBGL2</span>
       </div>
-      <div class="screen">
-        <div class="screen-content">
-          <div class="screen-symbol" aria-hidden="true">◇</div>
-          <h3>El renderizador del juego todavía no está conectado</h3>
-          <p>Este espacio recibirá la imagen del juego cuando el runtime N64 y un backend WebGPU/WebGL estén portados al navegador.</p>
+      <div class="game-shell">
+        <div class="game-toolbar">
+          <span id="game-status" class="game-status">Preparando WebAssembly y WebGL2…</span>
+          <div class="game-actions">
+            <button id="game-save" type="button">Guardar</button>
+            <button id="game-pause" type="button">Pausar</button>
+            <button id="game-reset" type="button">Reiniciar</button>
+            <button id="game-fullscreen" type="button">Pantalla completa</button>
+          </div>
         </div>
+        <canvas id="game-canvas" aria-label="Escena de prueba 3D del runtime web"></canvas>
+        <div class="game-info">
+          <span id="game-message" aria-live="polite">Cargando el runtime…</span>
+          <strong id="game-gems">Objeto: 0/1</strong>
+        </div>
+        <p class="prototype-note">Escena temporal creada para probar física, cámara y renderizado. No contiene todavía los mapas, modelos ni el código original de Ocarina of Time.</p>
       </div>
 
       <div class="wasm-console">
         <div class="wasm-heading">
           <div>
             <p class="eyebrow">03 / PRUEBA TÉCNICA</p>
-            <h3>C++ → WebAssembly → JavaScript</h3>
+            <h3>Validación del puente MIPS</h3>
           </div>
           <span id="wasm-status" class="wasm-tag">Cargando módulo…</span>
         </div>
-        <p class="wasm-copy">Esta prueba ejecuta operaciones enteras de 32 bits compiladas desde C++ a WASM y compara el resultado con su equivalente JavaScript.</p>
+        <p class="wasm-copy">Esta prueba verifica operaciones MIPS del puente inicial. El nuevo módulo WASM de simulación también se comprueba automáticamente en GitHub Actions.</p>
         <div class="wasm-actions">
           <button id="wasm-test" class="test-button" type="button" disabled>Ejecutar prueba MIPS</button>
           <output id="wasm-result" class="wasm-result" aria-live="polite">Esperando WebAssembly…</output>
@@ -92,11 +102,16 @@
 
     <section class="roadmap" aria-labelledby="roadmap-title">
       <p class="eyebrow">04 / DESARROLLO</p>
-      <h2 id="roadmap-title">Siguientes componentes</h2>
+      <h2 id="roadmap-title">Plan de port</h2>
+      <div class="progress-panel">
+        <div class="progress-label"><span>Hito 1 · Infraestructura web</span><strong>15%</strong></div>
+        <div class="progress-track"><span style="width:15%"></span></div>
+        <p>Porcentaje estimado del plan técnico completo, no del contenido del juego. La lógica, escenas y recursos originales todavía no están integrados.</p>
+      </div>
       <div class="roadmap-grid">
-        <article class="roadmap-card"><span>01</span><h3>Funciones recompiladas</h3><p>Generar C a partir del programa MIPS y compilarlo a WebAssembly.</p><small>EN PREPARACIÓN</small></article>
-        <article class="roadmap-card"><span>02</span><h3>Runtime N64</h3><p>Adaptar memoria, hilos, temporización, RSP, audio y DMA.</p><small>POR HACER</small></article>
-        <article class="roadmap-card"><span>03</span><h3>Renderizador web</h3><p>Reemplazar la ventana y el backend nativo por WebGPU/WebGL.</p><small>POR HACER</small></article>
+        <article class="roadmap-card"><span>01</span><h3>Runtime web</h3><p>Simulación WASM, bucle estable, WebGL2, controles y guardado.</p><small>PROTOTIPO LISTO</small></article>
+        <article class="roadmap-card"><span>02</span><h3>Lógica de la decompilación</h3><p>Portar módulos reales de juego y resolver sus dependencias N64.</p><small>PRÓXIMA ETAPA</small></article>
+        <article class="roadmap-card"><span>03</span><h3>Escenas y gráficos originales</h3><p>Conectar recursos locales, actores, colisiones, animaciones y audio.</p><small>PENDIENTE</small></article>
       </div>
     </section>
   </main>
