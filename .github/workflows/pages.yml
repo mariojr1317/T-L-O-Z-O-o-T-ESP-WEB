@@ -1,4 +1,4 @@
-name: Test, build recompiler, WebAssembly and deploy
+name: Verify decompilation, build WebAssembly and deploy
 
 on:
   push:
@@ -96,6 +96,7 @@ jobs:
             -sEXPORT_ES6=1 \
             -sENVIRONMENT=web,node \
             -sALLOW_MEMORY_GROWTH=1 \
+            -sEXPORTED_RUNTIME_METHODS='["HEAPU8"]' \
             -sEXPORTED_FUNCTIONS='["_malloc","_free","_oot_scene_load","_oot_scene_get_status","_oot_scene_is_compressed","_oot_scene_get_input_size","_oot_scene_get_decoded_size","_oot_scene_get_command_count","_oot_scene_get_command_id","_oot_scene_get_command_count_field","_oot_scene_get_command_data","_oot_scene_get_actor_count","_oot_scene_get_player_entry_count","_oot_scene_actor_is_player","_oot_scene_get_actor_id","_oot_scene_get_actor_x","_oot_scene_get_actor_y","_oot_scene_get_actor_z","_oot_scene_get_actor_rot_x","_oot_scene_get_actor_rot_y","_oot_scene_get_actor_rot_z","_oot_scene_get_actor_params","_oot_scene_get_room_count","_oot_scene_get_room_start","_oot_scene_get_room_end","_oot_scene_has_spawn_list","_oot_scene_get_spawn_pointer","_oot_scene_has_collision","_oot_scene_get_room_shape","_oot_scene_get_unresolved_pointer_count"]' \
             -o dist/wasm/oot-scene-reader.js
 
