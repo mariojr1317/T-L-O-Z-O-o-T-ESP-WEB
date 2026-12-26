@@ -10,53 +10,27 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build-recompiler:
-    name: Build original N64Recomp tool
+  verify-decompilation-source:
+    name: Verify zeldaret/oot decompilation source
     runs-on: ubuntu-latest
     permissions:
       contents: read
     steps:
       - name: Checkout this project
         uses: actions/checkout@v4
-
-      - name: Checkout original OoT Recompiled reference
+      - name: Checkout pinned zeldaret/oot source
         uses: actions/checkout@v4
         with:
-          repository: JonB-Dev/oot-recompiled
-          ref: 3c3b0bdcc410296aa9efef14c7a67f1eaac24655
-          path: upstream/oot-recompiled
-
-      - name: Checkout original N64Recomp tool
-        uses: actions/checkout@v4
-        with:
-          repository: N64Recomp/N64Recomp
-          ref: 598ce2080004a5672d604dceadbda436045307b7
-          submodules: recursive
-          path: upstream/N64Recomp
-
-      - name: Install Ninja
+          repository: zeldaret/oot
+          ref: 9c488d1fc73b1706eeabaf6cda76798161ca1ede
+          path: upstream/zeldaret-oot
+      - name: Verify scene and room structures
         run: |
-          sudo apt-get update
-          sudo apt-get install -y ninja-build
-
-      - name: Verify upstream OoT profile is present
-        run: |
-          test -s upstream/oot-recompiled/config/ntsc-1.0.toml
-          test -s upstream/oot-recompiled/OoTRecompSyms/oot.ntsc-1.0.syms.toml
-
-      - name: Configure N64Recomp host tool
-        run: |
-          cmake -G Ninja \
-            -DCMAKE_BUILD_TYPE=Release \
-            -S upstream/N64Recomp \
-            -B build/n64recomp
-
-      - name: Build N64Recomp CLI
-        run: cmake --build build/n64recomp --target N64RecompCLI --parallel 2
-
-      - name: Verify N64Recomp executable
-        run: test -x build/n64recomp/N64Recomp
-
+          test -s upstream/zeldaret-oot/include/scene.h
+          test -s upstream/zeldaret-oot/include/room.h
+          test -s upstream/zeldaret-oot/tools/assets/extract/extase_oot64/scene_commands_resource.py
+          grep -q 'typedef union SceneCmd' upstream/zeldaret-oot/include/scene.h
+          grep -q 'SCENE_CMD_ID_END' upstream/zeldaret-oot/include/scene.h
   test-and-build:
     name: Test JavaScript and build WebAssembly
     runs-on: ubuntu-latest
@@ -112,13 +86,28 @@ jobs:
           node tests/wasm-smoke.mjs
           node tests/web-core-smoke.mjs
 
+      - name: Compile scene reader to WebAssembly
+        run: |
+          em++ wasm/scene_reader.cpp \
+            -std=c++20 \
+            -O2 \
+            -sWASM=1 \
+            -sMODULARIZE=1 \
+            -sEXPORT_ES6=1 \
+            -sENVIRONMENT=web,node \
+            -sALLOW_MEMORY_GROWTH=1 \
+            -sEXPORTED_FUNCTIONS='["_malloc","_free","_oot_scene_load","_oot_scene_get_status","_oot_scene_is_compressed","_oot_scene_get_input_size","_oot_scene_get_decoded_size","_oot_scene_get_command_count","_oot_scene_get_command_id","_oot_scene_get_command_count_field","_oot_scene_get_command_data","_oot_scene_get_actor_count","_oot_scene_get_player_entry_count","_oot_scene_actor_is_player","_oot_scene_get_actor_id","_oot_scene_get_actor_x","_oot_scene_get_actor_y","_oot_scene_get_actor_z","_oot_scene_get_actor_rot_x","_oot_scene_get_actor_rot_y","_oot_scene_get_actor_rot_z","_oot_scene_get_actor_params","_oot_scene_get_room_count","_oot_scene_get_room_start","_oot_scene_get_room_end","_oot_scene_has_spawn_list","_oot_scene_get_spawn_pointer","_oot_scene_has_collision","_oot_scene_get_room_shape","_oot_scene_get_unresolved_pointer_count"]' \
+            -o dist/wasm/oot-scene-reader.js
+
+      - name: Test scene reader WebAssembly
+        run: node tests/scene-reader-smoke.mjs
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
           path: dist
 
   deploy:
-    needs: [build-recompiler, test-and-build]
+    needs: [verify-decompilation-source, test-and-build]
     runs-on: ubuntu-latest
     permissions:
       pages: write
