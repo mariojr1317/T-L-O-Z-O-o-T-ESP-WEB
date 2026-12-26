@@ -1,0 +1,34 @@
+#dma-extractor { margin-top: 18px; }
+.dma-description { margin: 16px 0; max-width: 780px; color: #a7b7ac; font-size: 11px; line-height: 1.65; }
+.dma-progress-wrap { margin: 14px 0; }
+.dma-progress-track { height: 8px; overflow: hidden; border-radius: 99px; background: #25342b; }
+.dma-progress-track span { display: block; width: 0; height: 100%; border-radius: inherit; background: #9cbd78; transition: width .12s linear; }
+.dma-progress-wrap p { margin: 8px 0 0; color: #9aab9f; font-size: 10px; }
+.dma-summary { margin-top: 18px; }
+.dma-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 20px; }
+.dma-metric { min-width: 0; padding: 11px; border: 1px solid #2d4034; border-radius: 9px; background: #0e1913; }
+.dma-metric span { display: block; margin-bottom: 6px; color: #91a398; font-size: 9px; }
+.dma-metric strong { display: block; overflow-wrap: anywhere; color: #e0eadf; font-size: 11px; }
+.dma-results-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.dma-results-head h3 { margin: 0; font-size: 15px; }
+.dma-scenes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.dma-scene-card { min-width: 0; padding: 14px; border: 1px solid #304338; border-radius: 11px; background: #0d1712; }
+.dma-scene-title-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.dma-scene-title-row h4 { margin: 0; color: #e1ebdf; font-size: 12px; }
+.dma-format { padding: 5px 7px; border: 1px solid #425746; border-radius: 999px; color: #c9dcb7; font-size: 9px; white-space: nowrap; }
+.dma-scene-meta { margin: 9px 0 12px; color: #92a398; font-size: 10px; line-height: 1.5; overflow-wrap: anywhere; }
+.dma-scene-actions { display: flex; gap: 8px; margin-bottom: 13px; }
+.dma-download-button, .dma-room-button { padding: 7px 10px; border: 1px solid #60794f; border-radius: 7px; background: #243822; color: #e2efcf; font: inherit; font-size: 10px; font-weight: 750; cursor: pointer; }
+.dma-download-button:hover, .dma-room-button:hover { background: #34502d; }
+.dma-room-list { padding-top: 10px; border-top: 1px solid #2b3c31; }
+.dma-room-list > strong { display: block; margin-bottom: 7px; color: #d2dfd4; font-size: 10px; }
+.dma-room-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 0; border-top: 1px solid #202f26; color: #9aab9f; font-size: 9px; }
+.dma-room-row span:first-child { min-width: 0; overflow-wrap: anywhere; }
+.dma-room-button { padding: 5px 8px; font-size: 9px; }
+.dma-unmatched { color: #c4a37a; white-space: nowrap; }
+.dma-muted { color: #91a398; font-size: 10px; line-height: 1.55; }
+.dma-privacy { margin: 14px 0 0; color: #7f9185; font-size: 9px; line-height: 1.5; }
+@media (max-width: 760px) {
+  .dma-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dma-scenes { grid-template-columns: 1fr; }
+}
