@@ -13,7 +13,7 @@ function setS16(bytes, offset, value) {
   bytes[offset + 1] = v & 0xFF;
 }
 function createRoom() {
-  const bytes = new Uint8Array(160);
+  const bytes = new Uint8Array(192);
   bytes[0] = 0; // RoomShapeNormal
   bytes[1] = 1;
   setU32(bytes, 4, 0x03000010);
